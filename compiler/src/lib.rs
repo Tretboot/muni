@@ -1,0 +1,68 @@
+//! The Muni compiler front end and proof core.
+//!
+//! ```
+//! let report = muni_compiler::check(r#"
+//!     agent Lamp {
+//!       state: observed.seeing
+//!       intent: aligned.gentle
+//!       var level: ratio in 0..1 = 0
+//!       reflex off { level = 0 }
+//!       action dim_to(target: ratio in 0..60%) { level = target }
+//!       fallback off
+//!       invariant not_blinding { assert level <= 0.6 }
+//!     }
+//! "#);
+//! assert!(report.is_proved());
+//! ```
+
+// Checked arithmetic returns `Option`, so it cannot use the operator traits.
+#![allow(clippy::should_implement_trait)]
+
+pub mod ast;
+pub mod diag;
+pub mod intent;
+pub mod lexer;
+pub mod linear;
+pub mod model;
+pub mod parser;
+pub mod proof;
+pub mod rational;
+pub mod units;
+
+pub use diag::{Diagnostic, Severity, Span};
+pub use intent::{Domain, IntentState, Manner};
+pub use model::Program;
+pub use proof::Proof;
+pub use rational::Rat;
+
+#[derive(Debug)]
+pub struct Report {
+    /// Present once the program is well formed, even if a proof failed.
+    pub program: Option<Program>,
+    pub proofs: Vec<Proof>,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+impl Report {
+    /// True only if there are no errors, so every obligation was proved.
+    pub fn is_proved(&self) -> bool {
+        self.program.is_some() && !self.diagnostics.iter().any(|d| d.severity == Severity::Error)
+    }
+    /// The program, but only if it is proved. Runtimes should use this.
+    pub fn proved_program(&self) -> Option<&Program> {
+        self.program.as_ref().filter(|_| self.is_proved())
+    }
+}
+
+/// Parses, type checks and proves a program.
+pub fn check(src: &str) -> Report {
+    let resolved = parser::parse(src).map_err(|e| vec![e]).and_then(|f| model::resolve(src, &f));
+    match resolved {
+        Err(diagnostics) => Report { program: None, proofs: vec![], diagnostics },
+        Ok(program) => {
+            let mut diagnostics = vec![];
+            let proofs = program.agents.iter().flat_map(|a| proof::prove(a, &mut diagnostics)).collect();
+            Report { program: Some(program), proofs, diagnostics }
+        }
+    }
+}

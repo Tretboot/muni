@@ -1,0 +1,16 @@
+[package]
+name = "muni-runtime"
+description = "Runs proven Muni agents, with a reference intuition layer and a simulated world"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+muni-compiler.workspace = true
+muni-interfaces.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
