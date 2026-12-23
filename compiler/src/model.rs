@@ -1,0 +1,635 @@
+//! A checked program: names resolved, units converted, expressions linear.
+
+use crate::ast::{self, EffectOp, Item, Name, RelOp, Trigger};
+use crate::diag::{closest, Diagnostic, Span};
+use crate::intent::{Domain, IntentState, Manner};
+use crate::linear::{Atom, Lin, Rel, Var};
+use crate::rational::Rat;
+use crate::units::{self, Dim, RATIO};
+use std::collections::{BTreeMap, HashSet};
+
+#[derive(Clone, Debug)]
+pub struct Program {
+    pub agents: Vec<Agent>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Agent {
+    pub name: String,
+    pub state: IntentState,
+    pub intent: IntentState,
+    /// A cue must match at least this well, from 0 to 1.
+    pub confidence: Rat,
+    pub quantities: Vec<Quantity>,
+    pub start: Vec<Condition>,
+    pub actions: Vec<Action>,
+    /// Index of the reflex that is always safe to run.
+    pub fallback: usize,
+    pub rules: Vec<Rule>,
+    pub asserts: Vec<Assert>,
+    pub goals: Vec<Goal>,
+    pub span: Span,
+    /// Position of the closing brace, where new items can be added.
+    pub close: Span,
+}
+
+#[derive(Clone, Debug)]
+pub struct Quantity {
+    pub name: String,
+    pub dim: Dim,
+    pub kind: Kind,
+    pub range: Option<(Rat, Rat)>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug)]
+pub enum Kind {
+    /// Read from the world. Without `drift` it can jump anywhere in its range.
+    Sense { drift: Option<Rat> },
+    /// Owned by the agent.
+    Var { init: Rat },
+}
+
+#[derive(Clone, Debug)]
+pub struct Condition {
+    pub atom: Atom,
+    pub text: String,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug)]
+pub struct Param {
+    pub name: String,
+    pub dim: Dim,
+    pub lo: Rat,
+    pub hi: Rat,
+}
+
+#[derive(Clone, Debug)]
+pub struct Action {
+    pub name: String,
+    pub intent: IntentState,
+    pub params: Vec<Param>,
+    pub requires: Vec<Condition>,
+    pub effects: Vec<Effect>,
+    pub span: Span,
+}
+
+impl Action {
+    pub fn is_reflex(&self) -> bool {
+        self.intent.domain() == Domain::Reflex
+    }
+}
+
+/// All effects of an action read the values from before it.
+#[derive(Clone, Debug)]
+pub struct Effect {
+    pub target: usize,
+    /// Replaces the value if true, otherwise is added to it.
+    pub set: bool,
+    pub value: Lin,
+}
+
+#[derive(Clone, Debug)]
+pub struct Rule {
+    /// The `perceive` block or symbol that contains it.
+    pub source: String,
+    pub is_symbol: bool,
+    pub triggers: Vec<RuleTrigger>,
+    pub intends: Vec<Intend>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug)]
+pub enum RuleTrigger {
+    When(Condition),
+    Cue { quantity: usize, phrase: String },
+}
+
+#[derive(Clone, Debug)]
+pub struct Intend {
+    pub manner: Option<Manner>,
+    pub action: usize,
+    /// Fixed arguments, or `None` if the intuition layer picks them.
+    pub args: Option<Vec<Rat>>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Assert {
+    pub invariant: String,
+    pub claim: Condition,
+    pub when: Vec<Condition>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Goal {
+    pub name: String,
+    pub prefer: Vec<Condition>,
+}
+
+/// A value with its dimension while an expression is being resolved.
+struct Typed {
+    lin: Lin,
+    dim: Dim,
+}
+
+type R<T> = Result<T, Diagnostic>;
+
+pub fn resolve(src: &str, file: &ast::File) -> Result<Program, Vec<Diagnostic>> {
+    let mut errors = vec![];
+    let mut cx = Cx { src, consts: BTreeMap::new(), quantities: vec![], params: vec![] };
+    for c in &file.consts {
+        if let Err(e) = cx.add_const(c) {
+            errors.push(e);
+        }
+    }
+    let mut agents: Vec<Agent> = vec![];
+    for a in &file.agents {
+        if agents.iter().any(|b| b.name == a.name.text) {
+            errors.push(duplicate(&a.name));
+        }
+        // `tick` belongs to one agent, so each starts from the file's constants.
+        let mut local = Cx { src, consts: cx.consts.clone(), quantities: vec![], params: vec![] };
+        match local.agent(a, &mut errors) {
+            Ok(agent) => agents.push(agent),
+            Err(e) => errors.push(e),
+        }
+    }
+    if errors.is_empty() {
+        Ok(Program { agents })
+    } else {
+        Err(errors)
+    }
+}
+
+struct Cx<'a> {
+    src: &'a str,
+    consts: BTreeMap<String, (Rat, Dim)>,
+    quantities: Vec<Quantity>,
+    params: Vec<Param>,
+}
+
+fn overflow(span: Span) -> Diagnostic {
+    Diagnostic::error(span, "the numbers here are too large or too precise to handle exactly")
+}
+fn duplicate(n: &Name) -> Diagnostic {
+    Diagnostic::error(n.span, format!("`{}` is defined twice", n.text))
+}
+
+impl Cx<'_> {
+    fn add_const(&mut self, c: &ast::Const) -> R<()> {
+        let (v, dim) = self.constant(&c.value)?;
+        if let Some(ty) = &c.ty {
+            expect_dim(dim, self.ty(ty)?, c.value.span())?;
+        }
+        if c.name.text == "tick" {
+            return Err(Diagnostic::error(c.name.span, "`tick` is set inside an agent, as in `tick: 100ms`"));
+        }
+        match self.consts.insert(c.name.text.clone(), (v, dim)) {
+            None => Ok(()),
+            Some(_) => Err(duplicate(&c.name)),
+        }
+    }
+
+    fn ty(&self, n: &Name) -> R<Dim> {
+        units::type_named(&n.text).ok_or_else(|| {
+            let d = Diagnostic::error(n.span, format!("unknown type `{}`", n.text));
+            match closest(&n.text, units::type_names()) {
+                Some(c) => d.help(format!("did you mean `{c}`?")),
+                None => d.help(format!("the types are: {}", units::type_names().collect::<Vec<_>>().join(", "))),
+            }
+        })
+    }
+
+    fn find_quantity(&self, n: &Name) -> R<usize> {
+        self.quantities.iter().position(|q| q.name == n.text).ok_or_else(|| self.unknown(n))
+    }
+    fn unknown(&self, n: &Name) -> Diagnostic {
+        let names = (self.quantities.iter().map(|q| q.name.as_str()))
+            .chain(self.params.iter().map(|p| p.name.as_str()))
+            .chain(self.consts.keys().map(String::as_str));
+        let d = Diagnostic::error(n.span, format!("unknown name `{}`", n.text));
+        match closest(&n.text, names) {
+            Some(c) => d.help(format!("did you mean `{c}`?")),
+            None => d.help("declare it with `sense`, `var` or `const` first"),
+        }
+    }
+
+    fn expr(&self, e: &ast::Expr) -> R<Typed> {
+        let span = e.span();
+        Ok(match e {
+            ast::Expr::Number(v, dim, _) => Typed { lin: Lin::constant(*v), dim: *dim },
+            ast::Expr::Ref(n) => {
+                if let Some(i) = self.params.iter().position(|p| p.name == n.text) {
+                    Typed { lin: Lin::var(Var::Param(i)), dim: self.params[i].dim }
+                } else if let Some((v, dim)) = self.consts.get(&n.text) {
+                    Typed { lin: Lin::constant(*v), dim: *dim }
+                } else {
+                    let i = self.find_quantity(n)?;
+                    Typed { lin: Lin::var(Var::Now(i)), dim: self.quantities[i].dim }
+                }
+            }
+            ast::Expr::Neg(e, _) => {
+                let t = self.expr(e)?;
+                Typed { lin: t.lin.scale(Rat::int(-1)).ok_or_else(|| overflow(span))?, dim: t.dim }
+            }
+            ast::Expr::Bin(a, op, b) => {
+                let (l, r) = (self.expr(a)?, self.expr(b)?);
+                match op {
+                    '+' | '-' => {
+                        expect_dim(r.dim, l.dim, b.span())?;
+                        let sign = Rat::int(if *op == '+' { 1 } else { -1 });
+                        let lin = l.lin.add_scaled(sign, &r.lin).ok_or_else(|| overflow(span))?;
+                        Typed { lin, dim: l.dim }
+                    }
+                    '*' => {
+                        let (k, x) = if l.lin.is_constant() {
+                            (l.lin.constant, &r.lin)
+                        } else if r.lin.is_constant() {
+                            (r.lin.constant, &l.lin)
+                        } else {
+                            return Err(Diagnostic::error(span, "cannot multiply two changing values")
+                                .help("one side must be a constant, which keeps every proof fast and exact"));
+                        };
+                        let lin = x.scale(k).ok_or_else(|| overflow(span))?;
+                        Typed { lin, dim: l.dim.mul(r.dim).ok_or_else(|| overflow(span))? }
+                    }
+                    _ => {
+                        if !r.lin.is_constant() {
+                            return Err(Diagnostic::error(b.span(), "can only divide by a constant"));
+                        }
+                        if r.lin.constant.is_zero() {
+                            return Err(Diagnostic::error(b.span(), "division by zero"));
+                        }
+                        let k = Rat::ONE.div(r.lin.constant).ok_or_else(|| overflow(span))?;
+                        let lin = l.lin.scale(k).ok_or_else(|| overflow(span))?;
+                        Typed { lin, dim: l.dim.div(r.dim).ok_or_else(|| overflow(span))? }
+                    }
+                }
+            }
+        })
+    }
+
+    fn constant(&self, e: &ast::Expr) -> R<(Rat, Dim)> {
+        let t = self.expr(e)?;
+        if t.lin.is_constant() {
+            Ok((t.lin.constant, t.dim))
+        } else {
+            Err(Diagnostic::error(e.span(), "this must be a constant"))
+        }
+    }
+    fn constant_of(&self, e: &ast::Expr, dim: Dim) -> R<Rat> {
+        let (v, d) = self.constant(e)?;
+        expect_dim(d, dim, e.span())?;
+        Ok(v)
+    }
+    fn range(&self, r: &ast::Range, dim: Dim) -> R<(Rat, Rat)> {
+        let (lo, hi) = (self.constant_of(&r.lo, dim)?, self.constant_of(&r.hi, dim)?);
+        let span = r.lo.span().to(r.hi.span());
+        if lo.checked_cmp(hi).ok_or_else(|| overflow(span))?.is_gt() {
+            return Err(Diagnostic::error(span, "this range is empty: its start is above its end"));
+        }
+        Ok((lo, hi))
+    }
+
+    fn condition(&self, c: &ast::Compare) -> R<Condition> {
+        let (l, r) = (self.expr(&c.left)?, self.expr(&c.right)?);
+        expect_dim(r.dim, l.dim, c.right.span())?;
+        let span = c.span();
+        let (a, b, rel) = match c.op {
+            RelOp::Ge => (&l, &r, Rel::Ge),
+            RelOp::Gt => (&l, &r, Rel::Gt),
+            RelOp::Le => (&r, &l, Rel::Ge),
+            RelOp::Lt => (&r, &l, Rel::Gt),
+            RelOp::Eq => (&l, &r, Rel::Eq),
+        };
+        let expr = a.lin.sub(&b.lin).ok_or_else(|| overflow(span))?;
+        Ok(Condition { atom: Atom::new(expr, rel), text: self.src[span.start..span.end].to_string(), span })
+    }
+    fn conditions(&self, cs: &[ast::Compare]) -> R<Vec<Condition>> {
+        cs.iter().map(|c| self.condition(c)).collect()
+    }
+
+    fn agent(&mut self, a: &ast::Agent, errors: &mut Vec<Diagnostic>) -> R<Agent> {
+        // Settings and quantities first, so that items can appear in any order.
+        let (mut state, mut intent, mut confidence, mut fallback) = (None, None, None, None);
+        for (item, _) in &a.items {
+            if let Item::Tick(e) = item {
+                let v = self.constant_of(e, units::type_named("time").unwrap_or(RATIO))?;
+                if !v.is_pos() {
+                    return Err(Diagnostic::error(e.span(), "a tick must be longer than zero"));
+                }
+                if self.consts.insert("tick".into(), (v, units::type_named("time").unwrap_or(RATIO))).is_some() {
+                    return Err(Diagnostic::error(e.span(), "`tick` is defined twice"));
+                }
+            }
+        }
+        for (item, span) in &a.items {
+            let twice = |set: bool, what: &str| {
+                if set { Err(Diagnostic::error(*span, format!("`{what}` is defined twice"))) } else { Ok(()) }
+            };
+            match item {
+                Item::State(n) => {
+                    twice(state.is_some(), "state")?;
+                    state = Some(intent_in(n, Domain::Observed, "an agent's state is what it perceives")?);
+                }
+                Item::Intent(n) => {
+                    twice(intent.is_some(), "intent")?;
+                    intent = Some(intent_in(n, Domain::Aligned, "an agent's intent must be constructive")?);
+                }
+                Item::Confidence(e) => {
+                    twice(confidence.is_some(), "confidence")?;
+                    let v = self.constant_of(e, RATIO)?;
+                    if v.is_neg() || Rat::ONE.sub(v).is_none_or(Rat::is_neg) {
+                        return Err(Diagnostic::error(e.span(), "confidence must be between 0 and 1"));
+                    }
+                    confidence = Some(v);
+                }
+                Item::Fallback(n) => {
+                    twice(fallback.is_some(), "fallback")?;
+                    fallback = Some(n);
+                }
+                Item::Sense { name, ty, range, drift } => {
+                    let dim = self.ty(ty)?;
+                    let range = Some(self.range(range, dim)?);
+                    let drift = match drift {
+                        None => None,
+                        Some(e) => {
+                            let d = self.constant_of(e, dim)?;
+                            if d.is_neg() {
+                                return Err(Diagnostic::error(e.span(), "drift is a size, so it cannot be negative"));
+                            }
+                            Some(d)
+                        }
+                    };
+                    self.add_quantity(name, dim, Kind::Sense { drift }, range)?;
+                }
+                Item::Var { name, ty, range, init } => {
+                    let dim = self.ty(ty)?;
+                    let range = range.as_ref().map(|r| self.range(r, dim)).transpose()?;
+                    let init = self.constant_of(init, dim)?;
+                    self.add_quantity(name, dim, Kind::Var { init }, range)?;
+                }
+                _ => {}
+            }
+        }
+        let missing = |what: &str, help: &str| {
+            Diagnostic::error(a.name.span, format!("agent `{}` has no `{what}`", a.name.text)).help(help)
+        };
+        let state = state.ok_or_else(|| missing("state", "add for example `state: observed.seeing`"))?;
+        let intent = intent.ok_or_else(|| missing("intent", "add for example `intent: aligned.careful`"))?;
+
+        let mut actions: Vec<Action> = vec![];
+        for (item, span) in &a.items {
+            if let Item::Action { reflex, name, params, intent: own, requires, effects } = item {
+                if actions.iter().any(|x| x.name == name.text) {
+                    errors.push(duplicate(name));
+                }
+                let r = self.action(*reflex, name, params, own.as_ref(), requires, effects, intent, *span);
+                self.params.clear();
+                match r {
+                    Ok(x) => actions.push(x),
+                    Err(e) => errors.push(e),
+                }
+            }
+        }
+        if !errors.is_empty() {
+            // Later messages would mostly repeat the ones above.
+            return Err(errors.remove(0));
+        }
+
+        let fallback = fallback.ok_or_else(|| {
+            missing("fallback", "name a reflex that is safe in every allowed situation, as in `fallback retreat`")
+        })?;
+        let fallback_index = find_action(&actions, fallback)?;
+        let f = &actions[fallback_index];
+        if !f.is_reflex() || !f.requires.is_empty() {
+            return Err(Diagnostic::error(fallback.span, format!("`{}` cannot be the fallback", f.name))
+                .help("the fallback runs when nothing else is allowed, so it must be a `reflex` without `requires`"));
+        }
+
+        let mut out = Agent {
+            name: a.name.text.clone(),
+            state,
+            intent,
+            confidence: confidence.unwrap_or(Rat::ONE.div(Rat::int(2)).unwrap_or(Rat::ONE)),
+            quantities: vec![],
+            start: vec![],
+            actions,
+            fallback: fallback_index,
+            rules: vec![],
+            asserts: vec![],
+            goals: vec![],
+            span: a.name.span,
+            close: a.close,
+        };
+        let mut names = HashSet::new();
+        for (item, _) in &a.items {
+            if let Err(e) = self.late_item(item, &mut out, &mut names) {
+                errors.push(e);
+            }
+        }
+        out.quantities = std::mem::take(&mut self.quantities);
+        Ok(out)
+    }
+
+    fn late_item(&self, item: &Item, out: &mut Agent, names: &mut HashSet<String>) -> R<()> {
+        if let Item::Perceive { name, .. }
+        | Item::Symbol { name, .. }
+        | Item::Invariant { name, .. }
+        | Item::Goal { name, .. } = item
+        {
+            if !names.insert(name.text.clone()) {
+                return Err(duplicate(name));
+            }
+        }
+        match item {
+            Item::Start(c) => out.start.extend(self.conditions(c)?),
+            Item::Perceive { name, rules } | Item::Symbol { name, rules, .. } => {
+                for r in rules {
+                    let is_symbol = matches!(item, Item::Symbol { .. });
+                    out.rules.push(self.rule(r, &name.text, is_symbol, &out.actions)?);
+                }
+            }
+            Item::Invariant { name, asserts } => {
+                for x in asserts {
+                    out.asserts.push(Assert {
+                        invariant: name.text.clone(),
+                        claim: self.condition(&x.claim)?,
+                        when: self.conditions(&x.when)?,
+                    });
+                }
+            }
+            Item::Goal { name, prefers } => {
+                out.goals.push(Goal { name: name.text.clone(), prefer: self.conditions(prefers)? });
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn add_quantity(&mut self, n: &Name, dim: Dim, kind: Kind, range: Option<(Rat, Rat)>) -> R<()> {
+        if self.quantities.iter().any(|q| q.name == n.text) || self.consts.contains_key(&n.text) {
+            return Err(duplicate(n));
+        }
+        self.quantities.push(Quantity { name: n.text.clone(), dim, kind, range, span: n.span });
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn action(
+        &mut self,
+        reflex: bool,
+        name: &Name,
+        params: &[ast::Param],
+        own: Option<&Name>,
+        requires: &[ast::Compare],
+        effects: &[ast::Effect],
+        default: IntentState,
+        span: Span,
+    ) -> R<Action> {
+        let intent = match (reflex, own) {
+            (true, Some(n)) => intent_in(n, Domain::Reflex, "a `reflex` needs a reflex state")?,
+            (true, None) => IntentState::parse("reflex.hold").unwrap_or(default),
+            (false, Some(n)) => intent_in(n, Domain::Aligned, "an `action` must have a constructive intent")?,
+            (false, None) => default,
+        };
+        if reflex && !params.is_empty() {
+            return Err(Diagnostic::error(name.span, "a `reflex` cannot have parameters")
+                .help("a reflex leaves nothing to choose; use `action` if the amount can vary"));
+        }
+        for p in params {
+            let known = self.params.iter().any(|q| q.name == p.name.text)
+                || self.consts.contains_key(&p.name.text)
+                || self.quantities.iter().any(|q| q.name == p.name.text);
+            if known {
+                return Err(duplicate(&p.name));
+            }
+            let dim = self.ty(&p.ty)?;
+            let (lo, hi) = self.range(&p.range, dim)?;
+            self.params.push(Param { name: p.name.text.clone(), dim, lo, hi });
+        }
+        let requires = self.conditions(requires)?;
+        let mut out: Vec<Effect> = vec![];
+        for e in effects {
+            let target = self.find_quantity(&e.target)?;
+            if out.iter().any(|o| o.target == target) {
+                return Err(Diagnostic::error(e.target.span, format!("`{}` is changed twice", e.target.text)));
+            }
+            let q = &self.quantities[target];
+            match (&q.kind, e.op) {
+                (Kind::Sense { .. }, EffectOp::Set) => {
+                    return Err(Diagnostic::error(e.target.span, "a sensed quantity cannot be set directly")
+                        .help("describe how the action moves it with `+=` or `-=`"));
+                }
+                (Kind::Sense { drift: None }, _) => {
+                    return Err(Diagnostic::error(e.target.span, "this quantity can jump, so an effect on it means nothing")
+                        .help(format!("say how far `{}` can move on its own in one tick with `drift`", q.name)));
+                }
+                _ => {}
+            }
+            let v = self.expr(&e.value)?;
+            expect_dim(v.dim, q.dim, e.value.span())?;
+            let sign = Rat::int(if e.op == EffectOp::Sub { -1 } else { 1 });
+            let value = v.lin.scale(sign).ok_or_else(|| overflow(e.value.span()))?;
+            out.push(Effect { target, set: e.op == EffectOp::Set, value });
+        }
+        Ok(Action { name: name.text.clone(), intent, params: self.params.clone(), requires, effects: out, span })
+    }
+
+    fn rule(&self, w: &ast::When, source: &str, is_symbol: bool, actions: &[Action]) -> R<Rule> {
+        let mut triggers = vec![];
+        for t in &w.triggers {
+            triggers.push(match t {
+                Trigger::Compare(c) => RuleTrigger::When(self.condition(c)?),
+                Trigger::Cue { signal, phrase, span } => {
+                    let quantity = self.find_quantity(signal)?;
+                    if !matches!(self.quantities[quantity].kind, Kind::Sense { .. }) {
+                        return Err(Diagnostic::error(signal.span, "only a `sense` quantity can be sensed with a cue"));
+                    }
+                    if phrase.trim().is_empty() {
+                        return Err(Diagnostic::error(*span, "this cue is empty"));
+                    }
+                    RuleTrigger::Cue { quantity, phrase: phrase.clone() }
+                }
+            });
+        }
+        let mut intends = vec![];
+        for i in &w.intends {
+            let manner = match &i.manner {
+                None => None,
+                Some(n) => Some(Manner::parse(&n.text).ok_or_else(|| {
+                    let names: Vec<_> = Manner::ALL.iter().map(|m| m.name()).collect();
+                    Diagnostic::error(n.span, format!("unknown manner `{}`", n.text))
+                        .help(format!("the manners are: {}", names.join(", ")))
+                })?),
+            };
+            let index = find_action(actions, &i.action)?;
+            let action = &actions[index];
+            let args = match &i.args {
+                None => None,
+                Some(args) => {
+                    if manner.is_some() {
+                        return Err(Diagnostic::error(i.action.span, "give either a manner or exact amounts, not both"));
+                    }
+                    if args.len() != action.params.len() {
+                        return Err(Diagnostic::error(
+                            i.action.span,
+                            format!("`{}` takes {} amounts, not {}", action.name, action.params.len(), args.len()),
+                        ));
+                    }
+                    let mut out = vec![];
+                    for (e, p) in args.iter().zip(&action.params) {
+                        let v = self.constant_of(e, p.dim)?;
+                        let below = v.checked_cmp(p.lo).ok_or_else(|| overflow(e.span()))?.is_lt();
+                        let above = v.checked_cmp(p.hi).ok_or_else(|| overflow(e.span()))?.is_gt();
+                        if below || above {
+                            return Err(Diagnostic::error(
+                                e.span(),
+                                format!("`{}` must be in {}..{}", p.name, p.dim.show(p.lo), p.dim.show(p.hi)),
+                            ));
+                        }
+                        out.push(v);
+                    }
+                    Some(out)
+                }
+            };
+            intends.push(Intend { manner, action: index, args });
+        }
+        Ok(Rule { source: source.into(), is_symbol, triggers, intends, span: w.span })
+    }
+}
+
+fn find_action(actions: &[Action], n: &Name) -> R<usize> {
+    actions.iter().position(|a| a.name == n.text).ok_or_else(|| {
+        let d = Diagnostic::error(n.span, format!("unknown action `{}`", n.text));
+        match closest(&n.text, actions.iter().map(|a| a.name.as_str())) {
+            Some(c) => d.help(format!("did you mean `{c}`?")),
+            None => d.help("declare it with `action` or `reflex` first"),
+        }
+    })
+}
+
+fn expect_dim(found: Dim, wanted: Dim, span: Span) -> R<()> {
+    if found == wanted {
+        Ok(())
+    } else {
+        Err(Diagnostic::error(span, format!("expected {wanted}, found {found}")))
+    }
+}
+
+fn intent_in(n: &Name, domain: Domain, why: &str) -> R<IntentState> {
+    let Some(i) = IntentState::parse(&n.text) else {
+        let names: Vec<String> = IntentState::all().map(|i| i.to_string()).collect();
+        let d = Diagnostic::error(n.span, format!("unknown intent state `{}`", n.text));
+        return Err(match closest(&n.text, names.iter().map(String::as_str)) {
+            Some(c) => d.help(format!("did you mean `{c}`?")),
+            None => d.help("run `muni intents` to list them all"),
+        });
+    };
+    if i.domain() == domain {
+        Ok(i)
+    } else {
+        Err(Diagnostic::error(n.span, format!("{why}, so it must start with `{}.`", domain.name())))
+    }
+}
