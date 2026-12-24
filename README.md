@@ -133,7 +133,7 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 
 ## Roadmap
 
-Muni is meant for every system that acts in the real world, not only for robots. [Version 1](roadmap/v1.md) completes the core: more kinds of quantities, physics simulation, safety across several agents, a playground and binaries.
+Muni is meant for every system that acts in the real world, not only for robots. [Version 1](roadmap/v1.md) completes the core. More kinds of quantities, physics simulation, safety across several agents and a playground are done. A first release with binaries, and values that come from many people, are still missing.
 
 ## Contributing
 
