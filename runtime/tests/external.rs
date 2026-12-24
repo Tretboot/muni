@@ -62,6 +62,21 @@ fn an_engine_with_another_protocol_version_is_refused() {
     assert!(ExternalEngine::start("/no/such/program", &[], Duration::from_secs(1)).is_err());
 }
 
+/// Version 1 can get new optional fields, so both sides ignore unknown ones.
+#[test]
+fn unknown_fields_are_ignored() {
+    let mut e = start(
+        r#"read l; echo '{"type":"hello","protocol":1,"name":"new","colour":"red"}'; read l; echo '{"type":"reading","id":1,"degree":0.5,"intensity":0.5,"state":"aligned.gentle","why":["x"]}'; sleep 1"#,
+    )
+    .unwrap();
+    assert!(e.read(&query()).is_some(), "{:?}", e.failure());
+
+    let input = r#"{"type":"read","id":7,"tick":0,"signal":"s","level":0.25,"cue":"subtle","state":"observed.seeing","intent":"aligned.careful","mood":1}"#;
+    let mut out = vec![];
+    serve(&mut ReferenceLayer, input.as_bytes(), &mut out).unwrap();
+    assert!(String::from_utf8(out).unwrap().contains("\"reading\""));
+}
+
 #[test]
 fn serve_answers_every_line() {
     let input = concat!(

@@ -7,7 +7,7 @@ An RFC records a decision about Muni and the reasons for it. The [`spec/`](../sp
 | [0001](0001-dual-layer-execution.md) | Dual-layer execution | accepted, implemented in version 0.1 |
 | [0002](0002-symbols.md) | Symbols | accepted, implemented in version 0.1 apart from learning |
 | [0003](0003-parts-and-the-standard-library.md) | Parts and the standard library | accepted, implemented in version 0.2 |
-| [0004](0004-versions-and-compatibility.md) | Versions and compatibility | proposed |
+| [0004](0004-versions-and-compatibility.md) | Versions and compatibility | accepted, in force since version 0.2 |
 
 ## When to write one
 
@@ -25,6 +25,6 @@ Fixing a bug, improving a message, making something faster or adding an example 
 1. Copy the headings below into a file with the next free number, and open a pull request. The status is `proposed`.
 2. Discuss it there. An RFC that changes what a proof means has to say why proofs stay correct.
 3. It is merged as `accepted` or `rejected`. Rejected ideas are kept, so that the reasons are not lost.
-4. When it is implemented, the status names the version. A later RFC can replace it, and then the status names that one.
+4. When it is implemented, the status names the version, and the [change log](../CHANGELOG.md) says what changed for others. A later RFC can replace it, and then the status names that one.
 
 Headings: Status, Problem, Proposal, Why this is safe, Alternatives, Open questions.

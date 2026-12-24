@@ -1,6 +1,6 @@
 # RFC 0004: Versions and compatibility
 
-Status: proposed
+Status: accepted, in force since version 0.2
 
 ## Problem
 
@@ -16,14 +16,14 @@ They share the version of the compiler. Before 1.0, the second number increases 
 
 Some changes are always allowed, because they are needed to be safe:
 
-- A program that was accepted by mistake may be rejected. The release notes say so.
+- A program that was accepted by mistake may be rejected. The [change log](../CHANGELOG.md) says so.
 - The prover may accept more programs.
 
 For a part of the standard library, its parameters, the names it adds to the agent and its invariants are the promise. Weakening an invariant or a default that affects safety counts as a change of meaning.
 
 ### The intent states
 
-The four domains are fixed. The [list of states](../spec/language.md#settings) is closed: programs and engines cannot add their own.
+The four domains are fixed. The [list of states](../spec/language.md#intent-states) is closed: programs and engines cannot add their own.
 
 - Adding a state is a compatible change to the language, and needs an RFC that says how it differs from every existing one.
 - Removing a state, renaming it or moving it to another domain is not compatible. A change of domain can change which actions run.

@@ -131,7 +131,7 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 - [x] Reference runtime and simulated world
 - [x] Symbols as part of the language ([RFC 0002](rfcs/0002-symbols.md))
 - [x] A standard library of sensing and motion primitives ([RFC 0003](rfcs/0003-parts-and-the-standard-library.md))
-- [ ] Rules for versions and compatibility ([RFC 0004](rfcs/0004-versions-and-compatibility.md))
+- [x] Rules for versions and compatibility ([RFC 0004](rfcs/0004-versions-and-compatibility.md))
 - [ ] Invariants over several agents
 - [ ] Nonlinear geometry, such as distances computed from positions
 - [ ] A bridge to a physics simulator
