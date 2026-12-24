@@ -37,6 +37,24 @@ fn the_parameters_of_the_library_are_the_ones_in_the_specification() {
     }
 }
 
+/// Agents that are shown in the manual have to work.
+#[test]
+fn the_agents_in_the_manual_are_proved() {
+    let mut found = 0;
+    let rfc = include_str!("../../rfcs/0003-parts-and-the-standard-library.md");
+    for text in [LANGUAGE, LIBRARY, rfc, include_str!("../../README.md")] {
+        for block in text.split("```muni\n").skip(1).filter_map(|b| b.split("```").next()) {
+            if block.contains("agent ") {
+                let r = muni_compiler::check(block);
+                let why: String = r.diagnostics.iter().map(|d| d.render("manual", block)).collect();
+                assert!(r.is_proved(), "{why}");
+                found += 1;
+            }
+        }
+    }
+    assert!(found >= 4, "only {found} agents were found");
+}
+
 #[test]
 fn this_version_is_in_the_change_log() {
     assert!(CHANGES.contains(concat!("\n## ", env!("CARGO_PKG_VERSION"), "\n")));
