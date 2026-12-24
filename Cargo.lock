@@ -28,6 +28,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "muni-playground"
+version = "0.3.0"
+dependencies = [
+ "muni-compiler",
+ "muni-interfaces",
+ "muni-runtime",
+ "serde_json",
+]
+
+[[package]]
 name = "muni-runtime"
 version = "0.3.0"
 dependencies = [

@@ -1,5 +1,5 @@
 [workspace]
-members = ["compiler", "interfaces", "runtime"]
+members = ["compiler", "interfaces", "playground", "runtime"]
 resolver = "2"
 
 [workspace.package]
@@ -21,3 +21,12 @@ unsafe_code = "forbid"
 # The proof tests compare against brute force, which is slow without this.
 [profile.dev]
 opt-level = 1
+
+# For the playground, where every kilobyte has to be downloaded.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

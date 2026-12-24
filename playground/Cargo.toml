@@ -1,0 +1,23 @@
+[package]
+name = "muni-playground"
+description = "Checks and runs Muni programs in a browser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+muni-compiler.workspace = true
+muni-interfaces.workspace = true
+muni-runtime = { path = "../runtime" }
+serde_json.workspace = true
+
+# Exporting a function to JavaScript counts as unsafe code, so this crate cannot
+# forbid it like the others. It has no `unsafe` block.
+[lints.rust]
+unsafe_code = "allow"

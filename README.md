@@ -128,6 +128,7 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 | [`bridges/`](bridges/) | Simulators as the world of an agent, including one with real physics |
 | [`compiler/`](compiler/) | Parser, intent types and proof core, with no dependencies |
 | [`interfaces/`](interfaces/) | How to connect a robot, a simulator or your own intuition layer |
+| [`playground/`](playground/) | The compiler in a web page, to try programs without installing anything |
 | [`runtime/`](runtime/) | Runs proven agents, with a reference intuition layer and a simulated world |
 
 ## Roadmap
