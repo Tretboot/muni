@@ -19,7 +19,7 @@ agent Companion {
 | :--- | :--- | :--- |
 | `std.space.keep_distance` | Nobody is nearer than `nearest` | `give_space`, `stay` |
 | `std.space.approach` | Nothing new. It comes closer, up to `comfortable` | `come_closer` |
-| `std.people.notice_stress` | Nothing new. It gives room to someone who is tense | none |
+| `std.people.notice_stress` | Nothing new. It suggests `give_space` for someone who is tense | none |
 | `std.motion.slow_near` | The speed limit is low while someone is within `near` | `take_time`, `hurry` |
 | `std.motion.soft_arm` | The arm never pushes harder than `strongest` | `support` |
 | `std.touch.soft_hold` | The grip never presses harder than `strongest` | `hold` |
@@ -31,7 +31,7 @@ agent Companion {
 | :--- | :--- |
 | `keep_distance` | `other`, `nearest` 0.8m, `closing_speed` 1.5m/s, `reach` 5m, `stride` 0.4m |
 | `approach` | `other`, `nearest` 0.8m, `closing_speed` 1.5m/s, `comfortable` 2m, `stride` 0.3m |
-| `notice_stress` | `other`, `change` 10%, `relaxed` 30% |
+| `notice_stress` | `other`, `change` 10%, `relaxed` 30%, `alarmed` 70% |
 | `slow_near` | `other`, `near` 1.5m, `slow` 0.3m/s, `top` 1m/s, `closing_speed` 1.5m/s |
 | `soft_arm` | `strongest` 12Nm |
 | `soft_hold` | `strongest` 5N |
@@ -45,7 +45,8 @@ agent Companion {
 - `approach`, `notice_stress` and `slow_near` need `keep_distance`, with the same `other`.
 - Give the same value to parameters that have the same name. If numbers do not fit together, the program is rejected.
 - `keep_distance` and `slow_near` bring their own `fallback`. `soft_arm`, `soft_hold` and `soft_light` do not, because whether letting go is safe depends on what the agent holds. If you use one of them alone, name the fallback yourself.
-- Earlier rules win ties, so the order of the `use` lines matters. Put `notice_stress` before `approach`.
+- The order of the `use` lines matters. Rules with plain conditions are fully certain, and between those the first one wins. Put `notice_stress` before `approach`, or the agent will come closer to someone who is tense.
+- Only `approach` and `notice_stress` suggest actions. The other parts say what is possible, and your own `perceive` rules decide when. While nothing is suggested, the fallback runs, so an agent with `keep_distance` alone keeps stepping back.
 - Your own actions have to respect the parts. If one changes `distance(self, human)`, it needs a `requires`. If it does not, the part's `guard` holds it back when there is too little room.
 
 ## Quantities

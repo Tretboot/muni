@@ -210,6 +210,26 @@ fn runs_are_repeatable() {
 }
 
 #[test]
+fn the_companion_minds_feelings_and_uses_all_it_can_do() {
+    let report = check(COMPANION);
+    let mut seen = std::collections::BTreeSet::new();
+    for d in [Disturbance::Random, Disturbance::Worst] {
+        for seed in 0..5 {
+            for r in run(&report, d, seed, 1000, &mut ReferenceLayer) {
+                // It never comes closer to someone who is tense.
+                if r.values["human.stress"] > 0.3 {
+                    assert!(!["come_closer", "hurry"].contains(&r.action.as_str()), "{r:?}");
+                }
+                seen.insert(r.action);
+            }
+        }
+    }
+    for a in ["come_closer", "stay", "give_space", "hurry", "take_time", "step_back and slow_down"] {
+        assert!(seen.contains(a), "`{a}` was never used: {seen:?}");
+    }
+}
+
+#[test]
 fn several_fallbacks_run_together() {
     let report = check(COMPANION);
     for r in run(&report, Disturbance::Worst, 1, 50, &mut Always("risk.uncertain")) {

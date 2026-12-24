@@ -11,17 +11,20 @@ agent Companion {
   use std.space.keep_distance(other = human, nearest = 0.8m)
   use std.motion.slow_near(other = human, near = 1.5m)
 
-  // Feelings come before company, so they are considered first.
+  // Between rules that are equally certain, the first one wins. So feelings come
+  // first, then the pace, and then company.
   use std.people.notice_stress(other = human)
-  use std.space.approach(other = human, nearest = 0.8m)
 
-  // Your own rules and actions work together with the parts.
+  // Your own rules and actions work together with the parts. This one lets the
+  // robot get on with its work quickly while the person is far away and at ease.
   perceive pace {
-    when distance(self, human) > 3m {
+    when distance(self, human) > 3m and human.stress <= 30% {
       intend calmly.hurry()
     }
     when speed.limit > 0.3m/s {
       intend take_time
     }
   }
+
+  use std.space.approach(other = human, nearest = 0.8m)
 }
