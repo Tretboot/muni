@@ -45,7 +45,7 @@ tick: 100ms                 // optional; then `tick` can be used in expressions
 confidence: 0.6             // optional; how well a cue must match (default 0.5)
 ```
 
-`muni intents` lists every state.
+The states are listed under [intent states](#intent-states), and `muni intents` prints them.
 
 ### Quantities
 
@@ -169,6 +169,39 @@ agent Helper {
 - A part is checked when an agent uses it.
 
 Parts whose name starts with `std.` come with the compiler. They are listed in [the standard library](standard-library.md), and [RFC 0003](../rfcs/0003-parts-and-the-standard-library.md) explains the design.
+
+## Intent states
+
+This list is closed: programs and engines cannot add their own states. [RFC 0004](../rfcs/0004-versions-and-compatibility.md) says how it can change.
+
+| State | Meaning |
+| :--- | :--- |
+| `risk.bias` | holding on to a belief the evidence does not support |
+| `risk.overreach` | pursuing a goal beyond what the situation allows |
+| `risk.conflict` | working against someone or something nearby |
+| `risk.uncertain` | not enough evidence to choose |
+| `risk.drift` | attention or behavior is wandering |
+| `aligned.careful` | acting with a clear understanding of the situation |
+| `aligned.gentle` | acting kindly without needing a full analysis |
+| `aligned.focused` | sustained attention on one goal |
+| `aligned.exploring` | looking beyond the familiar in a safe way |
+| `aligned.resolved` | committed after the decision is settled |
+| `observed.seeing` | visual input |
+| `observed.hearing` | sound input |
+| `observed.smelling` | airborne chemical input |
+| `observed.tasting` | contact chemical input |
+| `observed.touching` | contact, force or temperature input |
+| `observed.receiving` | an input has arrived but is not yet understood |
+| `observed.assessing` | an input is being examined |
+| `observed.recalling` | an input is recognized and retained |
+| `observed.steady` | a stable background state |
+| `observed.fulfilled` | the outcome of a settled decision is visible |
+| `reflex.orient` | turn toward an input |
+| `reflex.attend` | select what to respond to |
+| `reflex.ease` | relax after a situation resolves |
+| `reflex.smooth` | a practiced movement |
+| `reflex.hold` | keep the current posture |
+| `reflex.release` | let go and return to neutral |
 
 ## One tick
 

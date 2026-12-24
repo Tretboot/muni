@@ -37,6 +37,7 @@ An engine without an opinion answers `{"type":"none","id":1}`. If something is w
 
 - An engine that exits, sends something else, or takes longer than the limit is stopped. The agent continues without it.
 - Fields that are not listed here may be added later, so ignore the ones you do not know.
+- New optional fields do not change the version of the protocol. Everything else does ([RFC 0004](../rfcs/0004-versions-and-compatibility.md)).
 - An engine may keep state between questions. `tick` tells it when time has passed.
 - Write diagnostics to standard error.
 
