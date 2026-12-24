@@ -212,19 +212,22 @@ fn runs_are_repeatable() {
 #[test]
 fn the_companion_minds_feelings_and_uses_all_it_can_do() {
     let report = check(COMPANION);
+    let mut met = 0;
     let mut seen = std::collections::BTreeSet::new();
     for d in [Disturbance::Random, Disturbance::Worst] {
         for seed in 0..5 {
             for r in run(&report, d, seed, 1000, &mut ReferenceLayer) {
                 // It never comes closer to someone who is tense.
                 if r.values["human.stress"] > 0.3 {
-                    assert!(!["come_closer", "hurry"].contains(&r.action.as_str()), "{r:?}");
+                    assert!(!["come_closer", "catch_up"].contains(&r.action.as_str()), "{r:?}");
                 }
+                met += u32::from(r.goal_gap == 0.0);
                 seen.insert(r.action);
             }
         }
     }
-    for a in ["come_closer", "stay", "give_space", "hurry", "take_time", "step_back and slow_down"] {
+    assert!(met > 1000, "the goals were met in only {met} of 10000 ticks");
+    for a in ["come_closer", "stay", "give_space", "catch_up", "take_time", "step_back and slow_down"] {
         assert!(seen.contains(a), "`{a}` was never used: {seen:?}");
     }
 }
