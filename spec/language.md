@@ -1,4 +1,4 @@
-# The Muni language, version 0.2
+# The Muni language, version 0.3
 
 This describes what the compiler accepts today. It can change while Muni is experimental.
 
@@ -15,18 +15,33 @@ const TOP_SPEED: speed = 1.5m/s
 
 Numbers are exact: `0.1` is one tenth, and nothing is ever rounded silently. A unit follows the number without a space.
 
-| Type | Units |
-| :--- | :--- |
-| `ratio` | none, or `%` |
-| `length` | `m`, `cm`, `mm`, `km` |
-| `mass` | `kg`, `g` |
-| `time` | `s`, `ms` |
-| `angle` | `deg` |
-| `speed` | `m/s`, `cm/s` |
-| `acceleration` | `m/s2` |
-| `turn_rate` | `deg/s` |
-| `force` | `N` |
-| `torque` | `Nm` |
+| Type | Units | Shown in |
+| :--- | :--- | :--- |
+| `ratio` | none, `%` or `ppm`. Also for counting | |
+| `length` | `m`, `cm`, `mm`, `km` | `m` |
+| `area` | `m2` | `m2` |
+| `volume` | `L`, `mL`, `m3` | `L` |
+| `mass` | `kg`, `g` | `kg` |
+| `time` | `s`, `ms`, `min`, `h` | `s` |
+| `frequency` | `Hz` | `Hz` |
+| `angle` | `deg` | `deg` |
+| `speed` | `m/s`, `cm/s`, `km/h` | `m/s` |
+| `acceleration` | `m/s2` | `m/s2` |
+| `turn_rate` | `deg/s` | `deg/s` |
+| `flow` | `L/min`, `L/s`, `L/h`, `mL/h`, `m3/h` | `L/min` |
+| `force` | `N` | `N` |
+| `torque` | `Nm` | `Nm` |
+| `pressure` | `kPa`, `Pa`, `bar` | `kPa` |
+| `temperature` | `degC` | `degC` |
+| `warming` | `degC/h`, `degC/min` | `degC/h` |
+| `energy` | `kWh`, `Wh`, `J`, `kJ` | `kWh` |
+| `power` | `W`, `kW` | `W` |
+| `current` | `A`, `mA` | `A` |
+| `voltage` | `V` | `V` |
+| `data` | `MB`, `kB`, `GB` | `MB` |
+| `data_rate` | `MB/s` | `MB/s` |
+
+Types follow from each other: `voltage * current` is a `power`, and `power * time` is an `energy`. Energy and torque are kept apart, and a temperature difference is written in `degC` too. [RFC 0005](../rfcs/0005-quantities-beyond-robots.md) says why.
 
 Radians are missing because a degree is not an exact number of radians.
 

@@ -24,7 +24,8 @@ pub struct Command {
 }
 
 pub trait World {
-    /// Reads a sensed quantity in base units (metre, kilogram, second, degree).
+    /// Reads a sensed quantity in base units (metre, kilogram, second, degree,
+    /// degree Celsius, ampere, joule, byte).
     /// `None` means that the sensor failed.
     fn sense(&mut self, quantity: &str) -> Option<Rat>;
     /// Carries out an action. One tick passes before the next `sense`.

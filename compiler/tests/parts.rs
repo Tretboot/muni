@@ -42,6 +42,9 @@ fn every_part_works_and_they_work_together() {
     let alone = [
         "use std.space.keep_distance(other = human)",
         "use std.motion.soft_arm fallback relax",
+        "use std.climate.keep_warm(room = office)",
+        "use std.energy.keep_charge(battery = home)",
+        "use std.water.keep_level(tank = cistern)",
         "use std.touch.soft_hold fallback let_go",
         "use std.signal.soft_light fallback dim",
     ];

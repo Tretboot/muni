@@ -97,13 +97,13 @@ impl Rat {
         Rat::new(if neg { -num } else { num }, den)
     }
 
-    /// Converts a measured float to an exact value, rounded to six decimals.
+    /// Converts a measured float to an exact value, rounded to nine decimals.
     /// Returns `None` for NaN, infinities and values too large to represent.
     pub fn from_f64(x: f64) -> Option<Rat> {
         if !x.is_finite() || x.abs() > 1e24 {
             return None;
         }
-        Rat::new((x * 1e6).round() as i128, 1_000_000)
+        Rat::new((x * 1e9).round() as i128, 1_000_000_000)
     }
 
     pub fn to_f64(self) -> f64 {

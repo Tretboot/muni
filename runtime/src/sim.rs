@@ -1,4 +1,4 @@
-use crate::executor::clamp;
+use crate::executor::{clamp, within};
 use muni_compiler::linear::Var;
 use muni_compiler::model::{Agent, Kind};
 use muni_compiler::proof::starting_point;
@@ -67,6 +67,19 @@ impl SimWorld {
     }
 }
 
+/// Instruments have a last digit. Without one, an effect such as `x += (a - x) / 10`
+/// would need more digits every tick. Picks a value with nine decimals next to `v`
+/// that is still between `lo` and `hi`, or `v` itself if there is none.
+fn measured(v: Rat, lo: Rat, hi: Rat) -> Rat {
+    const DIGITS: i128 = 1_000_000_000;
+    let floor = v.numer().div_euclid(v.denom()).checked_mul(DIGITS).and_then(|whole| {
+        let rest = v.numer().rem_euclid(v.denom()).checked_mul(DIGITS)? / v.denom();
+        whole.checked_add(rest)
+    });
+    let Some(floor) = floor else { return v };
+    [floor, floor + 1].into_iter().filter_map(|n| Rat::new(n, DIGITS)).find(|r| within(*r, (lo, hi))).unwrap_or(v)
+}
+
 impl World for SimWorld {
     fn sense(&mut self, quantity: &str) -> Option<Rat> {
         self.senses.iter().find(|s| s.name == quantity).map(|s| s.value)
@@ -84,7 +97,11 @@ impl World for SimWorld {
             let share = Rat::new(push as i128, 100).unwrap_or(Rat::ZERO);
             let effect = command.expected.iter().find(|e| e.0 == s.name).map_or(Rat::ZERO, |e| e.1);
             let next = match s.drift {
-                Some(d) => d.mul(share).and_then(|d| s.value.add(effect)?.add(d)),
+                Some(d) => (|| {
+                    let moved = s.value.add(effect)?;
+                    let next = moved.add(d.mul(share)?)?;
+                    Some(measured(next, moved.sub(d)?, moved.add(d)?))
+                })(),
                 // It can jump, so land anywhere in the range.
                 None if self.disturbance == Disturbance::None => Some(s.value),
                 None => (|| {

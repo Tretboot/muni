@@ -8,6 +8,7 @@ An RFC records a decision about Muni and the reasons for it. The [`spec/`](../sp
 | [0002](0002-symbols.md) | Symbols | accepted, implemented in version 0.1 apart from learning |
 | [0003](0003-parts-and-the-standard-library.md) | Parts and the standard library | accepted, implemented in version 0.2 |
 | [0004](0004-versions-and-compatibility.md) | Versions and compatibility | accepted, in force since version 0.2 |
+| [0005](0005-quantities-beyond-robots.md) | Quantities beyond robots | accepted, implemented in version 0.3 |
 
 ## When to write one
 

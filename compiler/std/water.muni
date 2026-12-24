@@ -1,0 +1,44 @@
+// Tanks and pumps.
+
+// Keeps a tank between `lowest` and `highest`, so that it neither overflows nor lets
+// a pump run dry. The fallback fills or drains toward the middle, by the share
+// `effort` of what is missing.
+part keep_level(
+  tank: name,
+  capacity: volume = 1000L,
+  lowest: volume = 200L,
+  highest: volume = 900L,
+  // What can flow in or out by itself in one tick.
+  change: volume = 20L,
+  effort: ratio = 10%,
+  most: volume = 100L
+) {
+  sense tank.volume: volume in 0L..capacity drift change
+
+  start when tank.volume >= lowest and tank.volume <= highest
+
+  guard tank.volume >= lowest + change and tank.volume <= highest - change
+
+  reflex balance: reflex.smooth {
+    tank.volume += effort * ((lowest + highest) / 2 - tank.volume)
+  }
+
+  action fill(by: volume in 0L..most): aligned.careful
+    requires tank.volume >= lowest + change and tank.volume + by <= highest - change
+  {
+    tank.volume += by
+  }
+
+  action drain(by: volume in 0L..most): aligned.careful
+    requires tank.volume - by >= lowest + change and tank.volume <= highest - change
+  {
+    tank.volume -= by
+  }
+
+  fallback balance
+
+  invariant safe_level {
+    assert tank.volume >= lowest
+    assert tank.volume <= highest
+  }
+}

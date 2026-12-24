@@ -6,6 +6,9 @@ use muni_runtime::{Disturbance, Executor, ReferenceLayer, SimWorld, StartError};
 
 const OBSERVER: &str = include_str!("../../examples/observer.muni");
 const GRIPPER: &str = include_str!("../../examples/gripper.muni");
+const TANK: &str = include_str!("../../examples/tank.muni");
+const ROOM: &str = include_str!("../../examples/room.muni");
+const BATTERY: &str = include_str!("../../examples/battery.muni");
 const COMPANION: &str = include_str!("../../examples/companion.muni");
 
 /// Answers with whatever is most likely to cause trouble.
@@ -60,7 +63,7 @@ fn assert_safe(records: &[TickRecord], src: &str) {
 
 #[test]
 fn a_hostile_intuition_layer_cannot_break_the_invariants() {
-    for src in [OBSERVER, GRIPPER, COMPANION] {
+    for src in [OBSERVER, GRIPPER, COMPANION, ROOM, BATTERY, TANK] {
         let report = check(src);
         for seed in 0..30 {
             for d in [Disturbance::Random, Disturbance::Worst, Disturbance::None] {
@@ -229,6 +232,27 @@ fn the_companion_minds_feelings_and_uses_all_it_can_do() {
     assert!(met > 1000, "the goals were met in only {met} of 10000 ticks");
     for a in ["come_closer", "stay", "give_space", "catch_up", "take_time", "step_back and slow_down"] {
         assert!(seen.contains(a), "`{a}` was never used: {seen:?}");
+    }
+}
+
+#[test]
+fn a_room_and_a_battery_do_their_work() {
+    let share = |src: &str, action: &str| {
+        let (report, mut n, mut met) = (check(src), 0, 0);
+        for seed in 0..5 {
+            for r in run(&report, Disturbance::Random, seed, 500, &mut ReferenceLayer) {
+                n += u32::from(r.action == action);
+                met += u32::from(r.goal_gap == 0.0);
+            }
+        }
+        (n, met)
+    };
+    for (src, actions) in [(ROOM, ["warm", "cool", "leave_as_is"]), (BATTERY, ["spend", "save", "top_up"]), (TANK, ["fill", "drain", "balance"])] {
+        for a in actions {
+            let (n, met) = share(src, a);
+            assert!(n > 0, "`{a}` was never used");
+            assert!(met > 1500, "the goals were met in only {met} of 2500 ticks");
+        }
     }
 }
 

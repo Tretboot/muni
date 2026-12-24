@@ -2,6 +2,18 @@
 
 The rules for what may change are in [RFC 0004](rfcs/0004-versions-and-compatibility.md).
 
+## 0.3.0
+
+Language:
+
+- Types and units for heat, electricity, fluids and data, and longer units of time ([RFC 0005](rfcs/0005-quantities-beyond-robots.md)).
+- Values are shown in the unit that people use, such as `kWh`.
+- **Can break programs:** where `km/h` divided `1km` by a constant called `h`, it is now a unit. The same goes for the other new units with a `/`.
+
+Standard library: `keep_warm`, `keep_charge` and `keep_level`.
+
+Intent states and the engine protocol: no changes.
+
 ## 0.2.0
 
 Language:
