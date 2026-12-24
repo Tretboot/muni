@@ -9,11 +9,11 @@
 
 A small language for AI that acts in the real world, near people.
 
-[![CI](https://github.com/softkid/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/softkid/muni/actions/workflows/ci.yml)
+[![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
-[![Good first issues](https://img.shields.io/github/issues/softkid/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[![Good first issues](https://img.shields.io/github/issues/muniworld/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
@@ -57,10 +57,10 @@ A village has no bridge, only forty-two stepping stones. A child called Sori can
 
 ## Try it
 
-You need [Rust](https://rustup.rs) 1.82 or later. The `muni` command lives in [muni-cli](https://github.com/softkid/muni-cli):
+You need [Rust](https://rustup.rs) 1.82 or later. The `muni` command lives in [muni-cli](https://github.com/muniworld/muni-cli):
 
 ```bash
-cargo install --git https://github.com/softkid/muni-cli
+cargo install --git https://github.com/muniworld/muni-cli
 ```
 
 ```bash
@@ -89,7 +89,7 @@ Muni is not only for robots. Each of these is a complete program that you can ru
 | [A rainwater tank](examples/tank.muni) | It never overflows, and the pump never runs dry |
 | [A cart with real physics](examples/cart.muni) | The same proof, tested in the MuJoCo physics engine |
 
-Do you know a system that belongs here? [Tell us about it](https://github.com/softkid/muni/issues/new?template=example.yml), even if you do not write code.
+Do you know a system that belongs here? [Tell us about it](https://github.com/muniworld/muni/issues/new?template=example.yml), even if you do not write code.
 
 ## A closer look
 
@@ -191,11 +191,11 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 Muni is young, so one person can still shape it. You do not need to know formal methods, and some of the most useful work is not code:
 
 - **Break it.** Find a program that is proved and still breaks its rule. That is the most valuable report we can get.
-- **Bring a system you know**, such as a greenhouse, an elevator or an infusion pump, as an [example](https://github.com/softkid/muni/issues/new?template=example.yml).
+- **Bring a system you know**, such as a greenhouse, an elevator or an infusion pump, as an [example](https://github.com/muniworld/muni/issues/new?template=example.yml).
 - **Connect something**: a model, a simulator, an editor.
-- **Translate** a README, or tell us how a cue such as "subtle hesitation" sounds in your language. [Offer a translation](https://github.com/softkid/muni/issues/new?template=translation.yml).
+- **Translate** a README, or tell us how a cue such as "subtle hesitation" sounds in your language. [Offer a translation](https://github.com/muniworld/muni/issues/new?template=translation.yml).
 
-[CONTRIBUTING](CONTRIBUTING.md) shows how to start in five minutes. The [good first issues](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small, well described tasks to begin with. Questions are welcome too: [SUPPORT](SUPPORT.md) says where to ask. If you like the idea, a star helps others to find it.
+[CONTRIBUTING](CONTRIBUTING.md) shows how to start in five minutes. The [good first issues](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small, well described tasks to begin with. Questions are welcome too: [SUPPORT](SUPPORT.md) says where to ask. If you like the idea, a star helps others to find it.
 
 ## Repository
 

@@ -9,11 +9,11 @@
 
 현실에서, 사람 곁에서 움직이는 AI를 위한 작은 언어입니다.
 
-[![CI](https://github.com/softkid/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/softkid/muni/actions/workflows/ci.yml)
+[![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
-[![Good first issues](https://img.shields.io/github/issues/softkid/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[![Good first issues](https://img.shields.io/github/issues/muniworld/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
@@ -47,10 +47,10 @@ Muni에서는 그러지 않아도 됩니다. 에이전트가 무엇을 느끼고
 
 ## 시작하기
 
-[Rust](https://rustup.rs) 1.82 이상이 필요합니다. `muni` 명령은 [muni-cli](https://github.com/softkid/muni-cli)에 있습니다.
+[Rust](https://rustup.rs) 1.82 이상이 필요합니다. `muni` 명령은 [muni-cli](https://github.com/muniworld/muni-cli)에 있습니다.
 
 ```bash
-cargo install --git https://github.com/softkid/muni-cli
+cargo install --git https://github.com/muniworld/muni-cli
 ```
 
 ```bash
@@ -81,7 +81,7 @@ Muni는 로봇만을 위한 언어가 아닙니다. 아래는 모두 바로 실�
 | [빗물 탱크](examples/tank.muni) | 넘치지 않고, 펌프가 헛돌지 않습니다 |
 | [실제 물리로 움직이는 수레](examples/cart.muni) | 같은 증명을 MuJoCo 물리 엔진에서 시험합니다 |
 
-여기에 어울리는 시스템을 아신다면 [알려 주세요](https://github.com/softkid/muni/issues/new?template=example.yml). 코드를 쓰지 않아도 되고, 한국어로 쓰셔도 됩니다.
+여기에 어울리는 시스템을 아신다면 [알려 주세요](https://github.com/muniworld/muni/issues/new?template=example.yml). 코드를 쓰지 않아도 되고, 한국어로 쓰셔도 됩니다.
 
 ## 핵심 개념
 
@@ -123,9 +123,9 @@ Muni는 로봇만이 아니라 현실에서 움직이는 모든 시스템을 위
 - **깨뜨려 보세요.** 증명됐는데도 규칙이 깨지는 프로그램을 찾아 주시면 가장 큰 도움이 됩니다.
 - **잘 아는 시스템을 가져와 주세요.** 온실, 승강기, 수액 펌프 같은 것도 좋습니다.
 - **연결해 주세요.** 모델, 시뮬레이터, 편집기 무엇이든 좋습니다.
-- **번역해 주세요.** README를 다른 언어로 옮기거나, "살짝 망설이는 느낌" 같은 단서가 여러분의 언어로 어떻게 들리는지 알려 주세요. [번역 제안하기](https://github.com/softkid/muni/issues/new?template=translation.yml).
+- **번역해 주세요.** README를 다른 언어로 옮기거나, "살짝 망설이는 느낌" 같은 단서가 여러분의 언어로 어떻게 들리는지 알려 주세요. [번역 제안하기](https://github.com/muniworld/muni/issues/new?template=translation.yml).
 
-[CONTRIBUTING](CONTRIBUTING.md)(영어)에 시작하는 방법이 있고, [처음 하기 좋은 이슈](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)에 작고 설명이 잘된 과제가 모여 있습니다. 이슈는 한국어로 쓰셔도 됩니다. 궁금한 점은 [SUPPORT](SUPPORT.md)(영어)에 묻는 곳이 정리돼 있습니다.
+[CONTRIBUTING](CONTRIBUTING.md)(영어)에 시작하는 방법이 있고, [처음 하기 좋은 이슈](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)에 작고 설명이 잘된 과제가 모여 있습니다. 이슈는 한국어로 쓰셔도 됩니다. 궁금한 점은 [SUPPORT](SUPPORT.md)(영어)에 묻는 곳이 정리돼 있습니다.
 
 ## 이름의 뜻
 
