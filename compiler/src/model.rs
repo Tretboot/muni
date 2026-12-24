@@ -21,6 +21,8 @@ pub struct Agent {
     pub intent: IntentState,
     /// A cue must match at least this well, from 0 to 1.
     pub confidence: Rat,
+    /// The length of a tick in seconds, if the program says so.
+    pub tick: Option<Rat>,
     pub quantities: Vec<Quantity>,
     pub start: Vec<Condition>,
     pub actions: Vec<Action>,
@@ -427,6 +429,7 @@ impl Cx<'_> {
             state,
             intent,
             confidence: confidence.unwrap_or(Rat::ONE.div(Rat::int(2)).unwrap_or(Rat::ONE)),
+            tick: self.consts.get("tick").map(|c| c.0),
             quantities: vec![],
             start: vec![],
             actions,

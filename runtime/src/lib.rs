@@ -10,6 +10,6 @@ mod reference;
 mod sim;
 
 pub use executor::{Executor, Halt, StartError};
-pub use external::ExternalEngine;
+pub use external::{ExternalEngine, ExternalWorld};
 pub use reference::ReferenceLayer;
 pub use sim::{Disturbance, SimWorld};

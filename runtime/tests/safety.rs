@@ -6,6 +6,7 @@ use muni_runtime::{Disturbance, Executor, ReferenceLayer, SimWorld, StartError};
 
 const OBSERVER: &str = include_str!("../../examples/observer.muni");
 const GRIPPER: &str = include_str!("../../examples/gripper.muni");
+const CART: &str = include_str!("../../examples/cart.muni");
 const TANK: &str = include_str!("../../examples/tank.muni");
 const ROOM: &str = include_str!("../../examples/room.muni");
 const BATTERY: &str = include_str!("../../examples/battery.muni");
@@ -63,7 +64,7 @@ fn assert_safe(records: &[TickRecord], src: &str) {
 
 #[test]
 fn a_hostile_intuition_layer_cannot_break_the_invariants() {
-    for src in [OBSERVER, GRIPPER, COMPANION, ROOM, BATTERY, TANK] {
+    for src in [OBSERVER, GRIPPER, COMPANION, ROOM, BATTERY, TANK, CART] {
         let report = check(src);
         for seed in 0..30 {
             for d in [Disturbance::Random, Disturbance::Worst, Disturbance::None] {
