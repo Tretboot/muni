@@ -74,4 +74,4 @@ Muni は研究用の試作品です。人の安全を任せないでください
 
 ## 参加する
 
-証明の知識は要りません。壊してみる、身近なシステムを例として教える、この翻訳を直すなど、どれも助けになります。[CONTRIBUTING](CONTRIBUTING.md) と、最初に取り組みやすい [good first issue](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) をご覧ください。Issue は日本語でもかまいません。
+いちばん手軽なのは、言葉の感じ方を答える5分の[アンケート](https://muniworld.github.io/muni/survey/)（英語・韓国語）です。証明の知識は要りません。壊してみる、身近なシステムを例として教える、この翻訳を直すなど、どれも助けになります。[CONTRIBUTING](CONTRIBUTING.md) と、最初に取り組みやすい [good first issue](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) をご覧ください。Issue は日本語でもかまいません。

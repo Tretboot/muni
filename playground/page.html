@@ -83,7 +83,7 @@ footer{color:var(--soft);font-size:14px}a{color:var(--blue)}
       <p class="said" id="said"></p>
     </div>
     <details id="proofs"><summary></summary><ul></ul></details>
-    <footer><p><span data-t="foot"></span> <a href="https://github.com/muniworld/muni/blob/main/spec/language.md" data-t="manual"></a> · <a href="https://github.com/muniworld/muni" data-t="source"></a></p></footer>
+    <footer><p><span data-t="foot"></span> <a href="https://github.com/muniworld/muni/blob/main/spec/language.md" data-t="manual"></a> · <a href="https://github.com/muniworld/muni" data-t="source"></a> · <a href="https://muniworld.github.io/muni/survey/" data-t="survey"></a></p></footer>
   </section>
 </main>
 <script type="application/json" id="examples">EXAMPLES_JSON</script>
@@ -102,7 +102,7 @@ en: {
   line: n => `Go to line ${n}`, claims: 'Everything that was proved', limit: 'never crossed', tick: 'tick',
   fallback: 'safe fallback', hover: 'Point at the chart to see what happened in each tick.',
   did: (n, w) => `Tick ${n}: ${w}`, because: b => ` because of “${b}”`, fell: ' because nothing else was allowed', refused: n => ` (${n} refused)`,
-  foot: 'Everything runs in this page, and nothing is sent anywhere. Muni is a research prototype: do not rely on it to keep people safe.', manual: 'Manual', source: 'Source code',
+  foot: 'Everything runs in this page, and nothing is sent anywhere. Muni is a research prototype: do not rely on it to keep people safe.', manual: 'Manual', source: 'Source code', survey: 'Help with a 5-minute survey',
   stopped: 'It did not run: ',
 },
 ko: {
@@ -115,7 +115,7 @@ ko: {
   line: n => `${n}번째 줄로 가기`, claims: '증명한 모든 것', limit: '절대 넘지 않음', tick: '틱',
   fallback: '안전 행동', hover: '차트를 가리키면 매 틱에 무슨 일이 있었는지 보입니다.',
   did: (n, w) => `${n}번째 틱: ${w}`, because: b => ` (이유: “${b}”)`, fell: ' (다른 행동이 허락되지 않음)', refused: n => `, 거절된 제안 ${n}개`,
-  foot: '모든 것이 이 페이지 안에서 돌아가며, 어디로도 보내지 않습니다. Muni는 연구용 시제품이므로 사람의 안전을 맡기지 마세요.', manual: '설명서(영어)', source: '소스 코드',
+  foot: '모든 것이 이 페이지 안에서 돌아가며, 어디로도 보내지 않습니다. Muni는 연구용 시제품이므로 사람의 안전을 맡기지 마세요.', manual: '설명서(영어)', source: '소스 코드', survey: '5분 설문으로 돕기',
   stopped: '실행되지 않았습니다: ',
 }};
 let lang = (navigator.language || 'en').startsWith('ko') ? 'ko' : 'en';

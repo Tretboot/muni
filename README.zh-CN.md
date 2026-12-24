@@ -74,4 +74,4 @@ Muni 是研究原型，请勿用它保障人身安全。本页只是简短介绍
 
 ## 参与进来
 
-不需要懂形式化证明。试着弄坏它、把你熟悉的系统写成示例、改进这份翻译，都很有帮助。请看 [CONTRIBUTING](CONTRIBUTING.md)，以及适合新手的 [good first issue](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)。可以用中文提交 issue。
+最简单的方式是花五分钟填写关于词语感受的[问卷](https://muniworld.github.io/muni/survey/)（英文、韩文）。不需要懂形式化证明。试着弄坏它、把你熟悉的系统写成示例、改进这份翻译，都很有帮助。请看 [CONTRIBUTING](CONTRIBUTING.md)，以及适合新手的 [good first issue](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)。可以用中文提交 issue。
