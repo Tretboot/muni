@@ -8,6 +8,7 @@
 //! - [`TickRecord`] is the trace format that a run produces.
 
 pub mod protocol;
+pub mod world;
 
 use muni_compiler::{IntentState, Rat};
 use serde::{Deserialize, Serialize};

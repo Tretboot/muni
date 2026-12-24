@@ -105,6 +105,8 @@ muni run greeter.muni --world worst
 
 **Common behavior is ready to use.** `use std.space.keep_distance(other = human)` adds a proven way of keeping a distance. The [standard library](spec/standard-library.md) is copied into your agent and proved together with it, so you do not have to trust it.
 
+**Assumptions can be tested.** A simulator in any language can be [the world of an agent](spec/world-protocol.md). When its physics do not match what you declared, the run says which assumption was broken.
+
 **The vocabulary can grow.** A `symbol` is a pattern that worked often enough to be written down as a plain rule. It goes through the same checks as everything else, so learning cannot weaken a proof.
 
 ## What is and is not guaranteed
@@ -117,10 +119,11 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 
 | Folder | Contents |
 | :--- | :--- |
-| [`spec/`](spec/language.md) | The language, its standard library, its guarantees, and the engine protocol |
+| [`spec/`](spec/language.md) | The language, its standard library, its guarantees, and the protocols for engines and simulators |
 | [`roadmap/`](roadmap/v1.md) | What comes next, and how we know that it is done |
 | [`rfcs/`](rfcs/) | Design decisions, and [how to propose one](rfcs/README.md) |
 | [`examples/`](examples/) | Programs to start from, including one that is wrong on purpose |
+| [`bridges/`](bridges/) | Simulators as the world of an agent, including one with real physics |
 | [`compiler/`](compiler/) | Parser, intent types and proof core, with no dependencies |
 | [`interfaces/`](interfaces/) | How to connect a robot, a simulator or your own intuition layer |
 | [`runtime/`](runtime/) | Runs proven agents, with a reference intuition layer and a simulated world |
