@@ -1,6 +1,6 @@
 # The silent sage
 
-[한국어](story.ko.md)
+**English** · [한국어](story.ko.md) · [日本語](story.ja.md) · [简体中文](story.zh-CN.md) · [Español](story.es.md)
 
 ![Dawn at a wide river. Stepping stones lead across it, and an old man and a child sit side by side on the bank.](../assets/story.svg)
 
@@ -81,3 +81,5 @@ And, without a word, nodded.
 ---
 
 Muni, the language, works the way this river does. Sori is the **intuition layer**: it reads people, and it may be wrong. Knocking on the stones is the **proof**, which comes before the first step. The rope at the willow is the **fallback**, kept ready for when there is no safe way across. And the staff is the **kernel**: you do not have to believe anyone, because you can check again for yourself.
+
+[Try Muni](../README.md#try-it)

@@ -13,6 +13,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
+[![Good first issues](https://img.shields.io/github/issues/softkid/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
@@ -30,6 +31,19 @@ Muni에서는 그러지 않아도 됩니다. 에이전트가 무엇을 느끼고
 - **증명 코어**는 프로그램이 실행되기 전에, 어떤 제안도 규칙을 깰 수 없다는 것을 몇 밀리초 안에 증명합니다.
 
 제안이 그 순간 안전하다고 증명되지 않으면, 에이전트는 증명된 안전한 행동을 대신 합니다.
+
+## 이야기에서 시작했어요
+
+다리 없이 징검돌 마흔두 개만 있는 마을이 있습니다. 소리라는 아이는 사람들의 마음을 들을 수 있지만, 가끔 틀립니다. 무니라는 노인은 거의 말이 없고, 누구든 건너기 전에 돌을 하나하나 두드립니다.
+
+| 이야기에서 | Muni에서 |
+| :--- | :--- |
+| 사람을 읽고, 틀릴 수도 있는 소리 | 직관 계층 |
+| 첫걸음 전에 돌을 모두 두드리는 일 | 증명 |
+| 매일 한 번씩 당겨 두는 버드나무의 줄 | 안전 행동 |
+| 의심하는 사람에게 내미는 지팡이 | 누구나 다시 확인할 수 있는 커널 |
+
+[이야기 읽기](docs/story.ko.md). 5분이면 읽을 수 있고, English, 日本語, 简体中文, Español으로도 있습니다.
 
 ## 시작하기
 
@@ -111,11 +125,11 @@ Muni는 로봇만이 아니라 현실에서 움직이는 모든 시스템을 위
 - **연결해 주세요.** 모델, 시뮬레이터, 편집기 무엇이든 좋습니다.
 - **번역해 주세요.** README를 다른 언어로 옮기거나, "살짝 망설이는 느낌" 같은 단서가 여러분의 언어로 어떻게 들리는지 알려 주세요. [번역 제안하기](https://github.com/softkid/muni/issues/new?template=translation.yml).
 
-[CONTRIBUTING](CONTRIBUTING.md)(영어)에 시작하는 방법과 첫 과제가 있습니다. 이슈는 한국어로 쓰셔도 됩니다. 궁금한 점은 [SUPPORT](SUPPORT.md)(영어)에 묻는 곳이 정리돼 있습니다.
+[CONTRIBUTING](CONTRIBUTING.md)(영어)에 시작하는 방법이 있고, [처음 하기 좋은 이슈](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)에 작고 설명이 잘된 과제가 모여 있습니다. 이슈는 한국어로 쓰셔도 됩니다. 궁금한 점은 [SUPPORT](SUPPORT.md)(영어)에 묻는 곳이 정리돼 있습니다.
 
 ## 이름의 뜻
 
-*무니*는 말없이 있는 현자를 뜻하는 옛 인도 말입니다. 로고에서는 **i**의 점이 자리를 옮겨 **m** 위에 조용히 앉아 있습니다. 돌을 두드리는 노인과, 틀려도 괜찮은 아이가 나오는 [짧은 이야기](docs/story.ko.md)도 있습니다.
+*무니*는 말없이 있는 현자를 뜻하는 옛 인도 말입니다. 로고에서는 **i**의 점이 자리를 옮겨 **m** 위에 조용히 앉아 있습니다. 언어와 이름은 위의 [이야기](docs/story.ko.md)에서 왔습니다.
 
 [![새벽 강가. 징검돌이 강을 건너 이어지고, 노인과 아이가 나란히 앉아 있다.](assets/story.svg)](docs/story.ko.md)
 

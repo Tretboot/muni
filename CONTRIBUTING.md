@@ -35,12 +35,13 @@ To see a change to the compiler in a browser, build the [playground](playground/
 
 ## First tasks
 
-None of these needs a deep knowledge of the prover. Open an issue to say that you are working on one, so that nobody does it twice.
+None of these needs a deep knowledge of the prover. The [good first issues](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) describe them in more detail. Comment on one to say that you are working on it, so that nobody does it twice.
 
-- **An example from a new field**, such as a greenhouse, an elevator, a swimming pool or a train door. Start from [`examples/room.muni`](examples/room.muni).
-- **A bridge to another simulator.** [`bridges/room.py`](bridges/room.py) shows how little is needed.
-- **An intuition engine that asks a language model.** The [protocol](spec/engine-protocol.md) is one line of JSON for each question.
+- **An example from a new field**, such as [a greenhouse](https://github.com/softkid/muni/issues/13), [a train or elevator door](https://github.com/softkid/muni/issues/14) or a swimming pool. Start from [`examples/room.muni`](examples/room.muni).
+- **[A bridge to another simulator](https://github.com/softkid/muni/issues/16).** [`bridges/room.py`](bridges/room.py) shows how little is needed.
+- **[An intuition engine that asks a language model](https://github.com/softkid/muni/issues/15).** The [protocol](spec/engine-protocol.md) is one line of JSON for each question.
 - **A clearer error message.** If one confused you, that is reason enough.
+- **[Muni in your language](https://github.com/softkid/muni/issues/17).** A README, or [the story](docs/story.md) that the language comes from.
 - **Editor support** for your editor. Colors for Visual Studio Code are in [muni-cli](https://github.com/softkid/muni-cli/tree/main/editors/vscode), and `muni lsp` works with any language server client.
 
 ## Before you open a pull request
