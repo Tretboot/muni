@@ -13,6 +13,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
+[![Good first issues](https://img.shields.io/github/issues/softkid/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [Español](README.es.md)
 
@@ -28,6 +29,19 @@
 - **证明核心**在程序运行之前，用几毫秒证明任何提议都无法打破你的规则。
 
 如果某个提议在那一刻不能被证明是安全的，智能体就改做已被证明安全的动作。
+
+## 来自一个故事
+
+一个村子没有桥，只有四十二块踏脚石。孩子索里能听见人们的心情，但有时会猜错。老人穆尼几乎不说话，在任何人踏上石头之前，他都会一块一块地敲过去。
+
+| 故事里 | Muni 里 |
+| :--- | :--- |
+| 能读懂人、也可能出错的索里 | 直觉层 |
+| 在迈出第一步之前敲遍每一块石头 | 证明 |
+| 柳树上每天拉一次的绳子 | 后备动作 |
+| 递给每个怀疑者的手杖 | 任何人都能再次检查的内核 |
+
+[阅读这个故事](docs/story.zh-CN.md)（约 5 分钟）
 
 ## 试一试
 
@@ -51,10 +65,9 @@ muni run greeter.muni --world worst
 
 - [示例](examples/)：机器人、房间、电池、充电桩、雨水箱
 - [语言说明](spec/language.md)、[保证与局限](spec/guarantees.md)（英文）
-- [“沉默的智者”的故事](docs/story.md)（英文）
 
 Muni 是研究原型，请勿用它保障人身安全。本页只是简短介绍，最新内容以[英文版](README.md)为准。
 
 ## 参与进来
 
-不需要懂形式化证明。试着弄坏它、把你熟悉的系统写成示例、改进这份翻译，都很有帮助。请看 [CONTRIBUTING](CONTRIBUTING.md)。可以用中文提交 issue。
+不需要懂形式化证明。试着弄坏它、把你熟悉的系统写成示例、改进这份翻译，都很有帮助。请看 [CONTRIBUTING](CONTRIBUTING.md)，以及适合新手的 [good first issue](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)。可以用中文提交 issue。

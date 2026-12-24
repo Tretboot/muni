@@ -13,6 +13,7 @@ A small language for AI that acts in the real world, near people.
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
+[![Good first issues](https://img.shields.io/github/issues/softkid/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
@@ -40,6 +41,19 @@ flowchart LR
   A --> W
   F --> W
 ```
+
+## The story behind it
+
+A village has no bridge, only forty-two stepping stones. A child called Sori can hear how people feel, and is sometimes wrong. An old man called Muni hardly ever speaks, and knocks on every stone before anyone steps on one.
+
+| In the story | In Muni |
+| :--- | :--- |
+| Sori, who reads people and may be wrong | The intuition layer |
+| Knocking on every stone before the first step | The proof |
+| The rope at the willow, pulled once every day | The fallback |
+| The staff, held out to anyone who doubts | The kernel, which anyone can check again |
+
+[Read the story](docs/story.md). It takes five minutes, in English, 한국어, 日本語, 简体中文 or Español.
 
 ## Try it
 
@@ -181,7 +195,7 @@ Muni is young, so one person can still shape it. You do not need to know formal 
 - **Connect something**: a model, a simulator, an editor.
 - **Translate** a README, or tell us how a cue such as "subtle hesitation" sounds in your language. [Offer a translation](https://github.com/softkid/muni/issues/new?template=translation.yml).
 
-[CONTRIBUTING](CONTRIBUTING.md) shows how to start in five minutes, and lists first tasks. Questions are welcome too: [SUPPORT](SUPPORT.md) says where to ask. If you like the idea, a star helps others to find it.
+[CONTRIBUTING](CONTRIBUTING.md) shows how to start in five minutes. The [good first issues](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small, well described tasks to begin with. Questions are welcome too: [SUPPORT](SUPPORT.md) says where to ask. If you like the idea, a star helps others to find it.
 
 ## Repository
 
@@ -204,7 +218,7 @@ Muni is meant for every system that acts in the real world, not only for robots.
 
 ## Why the name
 
-*Muni* is an old Indian word for a sage who keeps silent. In the logo, the dot of the **i** has moved and sits quietly on the **m**. There is [a short story](docs/story.md) about an old man who knocks on stones, and a child who is allowed to be wrong.
+*Muni* is an old Indian word for a sage who keeps silent. In the logo, the dot of the **i** has moved and sits quietly on the **m**. [The story](docs/story.md) above is where the language and its name come from.
 
 [![Dawn at a wide river. Stepping stones lead across it, and an old man and a child sit side by side on the bank.](assets/story.svg)](docs/story.md)
 
