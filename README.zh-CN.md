@@ -9,11 +9,11 @@
 
 一门小巧的语言，为在现实世界中、在人身边行动的 AI 而设计。
 
-[![CI](https://github.com/softkid/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/softkid/muni/actions/workflows/ci.yml)
+[![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
-[![Good first issues](https://img.shields.io/github/issues/softkid/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[![Good first issues](https://img.shields.io/github/issues/muniworld/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [Español](README.es.md)
 
@@ -48,7 +48,7 @@
 需要 [Rust](https://rustup.rs) 1.82 或更高版本。
 
 ```bash
-cargo install --git https://github.com/softkid/muni-cli
+cargo install --git https://github.com/muniworld/muni-cli
 ```
 
 ```bash
@@ -70,4 +70,4 @@ Muni 是研究原型，请勿用它保障人身安全。本页只是简短介绍
 
 ## 参与进来
 
-不需要懂形式化证明。试着弄坏它、把你熟悉的系统写成示例、改进这份翻译，都很有帮助。请看 [CONTRIBUTING](CONTRIBUTING.md)，以及适合新手的 [good first issue](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)。可以用中文提交 issue。
+不需要懂形式化证明。试着弄坏它、把你熟悉的系统写成示例、改进这份翻译，都很有帮助。请看 [CONTRIBUTING](CONTRIBUTING.md)，以及适合新手的 [good first issue](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)。可以用中文提交 issue。

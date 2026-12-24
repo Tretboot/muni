@@ -9,11 +9,11 @@
 
 現実の世界で、人のそばで動く AI のための小さな言語です。
 
-[![CI](https://github.com/softkid/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/softkid/muni/actions/workflows/ci.yml)
+[![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
-[![Good first issues](https://img.shields.io/github/issues/softkid/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[![Good first issues](https://img.shields.io/github/issues/muniworld/muni/good%20first%20issue?label=good%20first%20issues&color=00794a)](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
 [English](README.md) · [한국어](README.ko.md) · **日本語** · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
@@ -48,7 +48,7 @@ Muni では、エージェントが何を感じ、何をしてよく、何が決
 [Rust](https://rustup.rs) 1.82 以降が必要です。
 
 ```bash
-cargo install --git https://github.com/softkid/muni-cli
+cargo install --git https://github.com/muniworld/muni-cli
 ```
 
 ```bash
@@ -70,4 +70,4 @@ Muni は研究用の試作品です。人の安全を任せないでください
 
 ## 参加する
 
-証明の知識は要りません。壊してみる、身近なシステムを例として教える、この翻訳を直すなど、どれも助けになります。[CONTRIBUTING](CONTRIBUTING.md) と、最初に取り組みやすい [good first issue](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) をご覧ください。Issue は日本語でもかまいません。
+証明の知識は要りません。壊してみる、身近なシステムを例として教える、この翻訳を直すなど、どれも助けになります。[CONTRIBUTING](CONTRIBUTING.md) と、最初に取り組みやすい [good first issue](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) をご覧ください。Issue は日本語でもかまいません。

@@ -7,10 +7,10 @@ Thank you for looking. Questions, doubts and half-finished ideas are welcome, in
 | If you… | You could… |
 | :--- | :--- |
 | like to break things | look for a program that is proved and still breaks its rule |
-| know a real system well | [describe it](https://github.com/softkid/muni/issues/new?template=example.yml), and we work out the rule together |
+| know a real system well | [describe it](https://github.com/muniworld/muni/issues/new?template=example.yml), and we work out the rule together |
 | work with models or simulators | connect one through the [engine](spec/engine-protocol.md) or [world](spec/world-protocol.md) protocol, in any language |
 | write Rust | pick one of the first tasks below |
-| speak another language | correct or add a README, starting with a [translation issue](https://github.com/softkid/muni/issues/new?template=translation.yml) |
+| speak another language | correct or add a README, starting with a [translation issue](https://github.com/muniworld/muni/issues/new?template=translation.yml) |
 | are new here | tell us where you got stuck. You only see it for the first time once |
 
 ## Start
@@ -18,14 +18,14 @@ Thank you for looking. Questions, doubts and half-finished ideas are welcome, in
 You need [Rust](https://rustup.rs) 1.82 or later.
 
 ```bash
-git clone https://github.com/softkid/muni
+git clone https://github.com/muniworld/muni
 ```
 
 ```bash
 cd muni && cargo test
 ```
 
-To try a program from the examples folder, install the [`muni` command](https://github.com/softkid/muni-cli) and run it:
+To try a program from the examples folder, install the [`muni` command](https://github.com/muniworld/muni-cli) and run it:
 
 ```bash
 muni run examples/room.muni --world worst
@@ -35,14 +35,14 @@ To see a change to the compiler in a browser, build the [playground](playground/
 
 ## First tasks
 
-None of these needs a deep knowledge of the prover. The [good first issues](https://github.com/softkid/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) describe them in more detail. Comment on one to say that you are working on it, so that nobody does it twice.
+None of these needs a deep knowledge of the prover. The [good first issues](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) describe them in more detail. Comment on one to say that you are working on it, so that nobody does it twice.
 
-- **An example from a new field**, such as [a greenhouse](https://github.com/softkid/muni/issues/13), [a train or elevator door](https://github.com/softkid/muni/issues/14) or a swimming pool. Start from [`examples/room.muni`](examples/room.muni).
-- **[A bridge to another simulator](https://github.com/softkid/muni/issues/16).** [`bridges/room.py`](bridges/room.py) shows how little is needed.
-- **[An intuition engine that asks a language model](https://github.com/softkid/muni/issues/15).** The [protocol](spec/engine-protocol.md) is one line of JSON for each question.
+- **An example from a new field**, such as [a greenhouse](https://github.com/muniworld/muni/issues/13), [a train or elevator door](https://github.com/muniworld/muni/issues/14) or a swimming pool. Start from [`examples/room.muni`](examples/room.muni).
+- **[A bridge to another simulator](https://github.com/muniworld/muni/issues/16).** [`bridges/room.py`](bridges/room.py) shows how little is needed.
+- **[An intuition engine that asks a language model](https://github.com/muniworld/muni/issues/15).** The [protocol](spec/engine-protocol.md) is one line of JSON for each question.
 - **A clearer error message.** If one confused you, that is reason enough.
-- **[Muni in your language](https://github.com/softkid/muni/issues/17).** A README, or [the story](docs/story.md) that the language comes from.
-- **Editor support** for your editor. Colors for Visual Studio Code are in [muni-cli](https://github.com/softkid/muni-cli/tree/main/editors/vscode), and `muni lsp` works with any language server client.
+- **[Muni in your language](https://github.com/muniworld/muni/issues/17).** A README, or [the story](docs/story.md) that the language comes from.
+- **Editor support** for your editor. Colors for Visual Studio Code are in [muni-cli](https://github.com/muniworld/muni-cli/tree/main/editors/vscode), and `muni lsp` works with any language server client.
 
 ## Before you open a pull request
 

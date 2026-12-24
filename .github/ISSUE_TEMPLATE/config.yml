@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: How the language works
-    url: https://github.com/softkid/muni/blob/main/spec/language.md
+    url: https://github.com/muniworld/muni/blob/main/spec/language.md
     about: The manual, with an example for every feature
   - name: Report a vulnerability privately
-    url: https://github.com/softkid/muni/security
+    url: https://github.com/muniworld/muni/security
     about: For problems that could harm someone who runs muni. A false proof is a normal bug report

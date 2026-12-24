@@ -6,7 +6,7 @@ resolver = "2"
 version = "0.3.0"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/softkid/muni"
+repository = "https://github.com/muniworld/muni"
 rust-version = "1.82"
 
 [workspace.dependencies]

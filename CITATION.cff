@@ -8,7 +8,7 @@ abstract: >-
   before the program runs that no suggestion can break the declared rules.
 authors:
   - name: "The Muni contributors"
-repository-code: "https://github.com/softkid/muni"
+repository-code: "https://github.com/muniworld/muni"
 license: MIT
 version: "0.3.0"
 keywords:
