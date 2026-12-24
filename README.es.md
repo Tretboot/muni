@@ -74,4 +74,4 @@ Muni es un prototipo de investigación. No confíes en él para proteger a las p
 
 ## Participa
 
-No hace falta saber de demostraciones. Ayuda mucho intentar romperlo, proponer un sistema que conozcas como ejemplo o mejorar esta traducción. Consulta [CONTRIBUTING](CONTRIBUTING.md) y los [good first issues](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), tareas pequeñas y bien descritas para empezar. Puedes abrir issues en español.
+Lo más fácil es responder a una [encuesta](https://muniworld.github.io/muni/survey/) de cinco minutos sobre cómo se sienten las palabras (en inglés o coreano). No hace falta saber de demostraciones. Ayuda mucho intentar romperlo, proponer un sistema que conozcas como ejemplo o mejorar esta traducción. Consulta [CONTRIBUTING](CONTRIBUTING.md) y los [good first issues](https://github.com/muniworld/muni/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), tareas pequeñas y bien descritas para empezar. Puedes abrir issues en español.

@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      issues: read
       pages: read
     outputs:
       pages: ${{ steps.pages.outputs.on }}
@@ -19,6 +20,11 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown && rustup default stable
       - run: playground/build.sh
       - run: node playground/test.mjs
+      - run: survey/build.sh && node survey/test.mjs
+      - name: How many answers have arrived
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node survey/answers.mjs collect > /dev/null
       - uses: actions/upload-pages-artifact@v3
         with:
           path: target/playground

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muni survey</title>
+<meta name="description" content="Two short surveys about what words feel like and how a robot should act around people. No name, no account, no tracking.">
+<meta property="og:title" content="How does hesitation feel?">
+<meta property="og:description" content="Five minutes of your first impressions help Muni, an open language for AI, read people better. No right answers.">
+<meta property="og:image" content="https://raw.githubusercontent.com/muniworld/muni/main/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#2b2a63,#201f4b);--stone:#7472b3;--dot:#ff6a4d;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0c0d10,#f3f4f6);--soft:light-dark(#5b606b,#a3a9b5);--rule:light-dark(#c9cdd6,#3a404c);--pane:light-dark(#f4f5f7,#161a21);--on:light-dark(#2b2a63,#d9d8ff);--onink:light-dark(#fff,#14133a);--red:light-dark(#c9301a,#ff8a72)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,"Avenir Next","Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--field);color:#fff;padding:14px max(5vw,16px) 26px;display:grid;gap:clamp(18px,4vh,44px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
+.top a{line-height:0}.top svg{width:84px;height:26px}
+.hero{display:grid;gap:12px;align-content:end}
+h1{font-size:clamp(34px,6.4vw,64px);line-height:1.1;margin:0;font-weight:800;max-width:17em;text-wrap:balance}
+h1.word{font-size:clamp(48px,12vw,104px);line-height:1}
+h1.long{font-size:clamp(25px,4vw,40px);line-height:1.3;font-weight:700;max-width:24em}
+h1:focus{outline:0}
+header p{margin:0;max-width:38em;color:#dcdbf5}
+#river{display:none;width:100%;height:auto}
+.home #river{display:block}
+#stones{display:flex;gap:5px;align-items:end;height:22px}
+#stones i{flex:1 1 0;max-width:44px;height:8px;border-radius:50%;background:var(--stone);position:relative}
+#stones .done{background:#fff}
+#stones .now::after{content:"";position:absolute;left:50%;bottom:9px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--dot)}
+main{padding:26px max(5vw,16px) 64px;max-width:calc(900px + 10vw)}
+main p{max-width:42em;margin:0 0 14px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:6px 0 26px}
+.pick button{display:grid;gap:4px;align-content:start;text-align:left;padding:20px;height:auto;font-weight:400;border-color:var(--on)}
+.pick b{font-size:23px;line-height:1.25}.pick em{font-style:normal;font-weight:700;color:var(--red);padding-top:8px}
+fieldset{border:0;border-top:1px solid var(--rule);margin:0;padding:18px 0 20px}
+fieldset:first-of-type{border-top:0;padding-top:0}
+legend{float:left;width:100%;font-weight:700;font-size:18px;padding:0 0 10px}
+.scale{clear:both;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+label{cursor:pointer;border-radius:8px}
+.scale label{display:grid;place-items:center;height:48px;border:1.5px solid var(--rule);font-variant-numeric:tabular-nums}
+.options{clear:both;display:grid;gap:8px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.options label{display:flex;align-items:center;min-height:54px;padding:8px 16px;border:1.5px solid var(--rule)}.two label{justify-content:center;text-align:center;font-weight:700}
+input{position:absolute;opacity:0;width:1px;height:1px}
+label:has(:checked){background:var(--on);color:var(--onink);border-color:var(--on);font-weight:700}
+label:has(:focus-visible),button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--dot);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:15px;padding-top:6px}
+.skip{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;margin:4px 0 0 -12px;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.missing legend{color:var(--red)}
+nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0 22px}
+button,.go{font:inherit;font-weight:700;min-height:50px;padding:0 24px;border:1.5px solid var(--on);border-radius:8px;background:none;color:inherit;cursor:pointer}
+.go{display:inline-flex;align-items:center;background:var(--on);color:var(--onink);text-decoration:none}
+.top button{min-height:44px;padding:0 14px;border-color:var(--stone);font-weight:500}
+textarea{display:block;width:100%;height:92px;field-sizing:content;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--pane);color:inherit;resize:vertical;word-break:break-all}
+[role=status]{color:var(--red);font-weight:600}
+h2{font-size:21px;line-height:1.3;margin:22px 0 8px}
+a{color:inherit}.note{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<header id="head">
+  <div class="top"><a href="https://github.com/muniworld/muni"><svg viewBox="31 38 508 158" role="img" aria-label="Muni"><path d="M48 196V148a36 36 0 0 1 72 0V196M120 148a36 36 0 0 1 72 0V196M254 95V143a36 36 0 0 0 72 0V95M388 196V148a36 36 0 0 1 72 0V196M522 95V196" fill="none" stroke="#fff" stroke-width="34"/><circle cx="120" cy="62" r="24" fill="#ff6a4d"/></svg></a><span id="where"></span><button id="lang" type="button"></button></div>
+  <svg id="river" viewBox="0 0 1000 190" aria-hidden="true"></svg>
+  <div class="hero"><h1 id="title" tabindex="-1">Muni survey</h1><p id="sub"></p></div>
+  <div id="stones" aria-hidden="true"></div>
+</header>
+<main><form id="form" novalidate></form><noscript>This survey needs JavaScript.</noscript></main>
+<script type="application/json" id="items">ITEMS_JSON</script>
+<script id="codec">
+// One line of letters and digits, so that it survives a link, a chat or an email.
+// Items are written as their place in the list, so new ones only ever go at the end.
+const at=i=>String(i).padStart(2,'0'),mark=v=>v==null?'x':v===10?'a':String(v);
+const encode=r=>r.kind==='words'
+  ?`muni1-${r.lang}-${r.rater}-`+r.words.map((w,i)=>at(w)+[0,1,2,3,4,5].map(d=>mark(r.a[`w${i}-${d}`])).join('')).join('')+r.phrases.map((p,i)=>at(p)+mark(r.a['p'+i])).join('')
+  :`muni2-${r.lang}-${r.rater}-`+r.seen.map((x,i)=>at(x)+mark(r.a[i]?.do==='skip'?null:r.a[i]?.pick)).join('');
+</script>
+<script>
+{
+const items=JSON.parse(document.getElementById('items').textContent),WORDS=8,CASES=12,KEY='muni-survey-1';
+const STEPS={words:WORDS+2,acts:CASES+1};
+const T={
+ko:{other:'English',home:'망설임은 어떤 느낌인가요?',homeSub:'사람은 “살짝 망설인다”는 말만 들어도 그 마음을 압니다. AI에게는 숫자로 알려 줘야 하는데, 지금 그 숫자는 만든 사람의 짐작입니다. 여러분의 첫 느낌으로 바꾸려고 합니다.',
+pick:{words:['단어의 느낌','단어 9개와 짧은 표현 13개를 보고 느낌을 고릅니다.','7분쯤'],acts:['로봇의 태도','짧은 상황 13개를 보고, 로봇이 계속할지 멈출지 고릅니다.','5분쯤']},resume:'이어서 하기',done1:'답을 마쳤어요',
+about:['하나만 해도 됩니다. 정답은 없으니 처음 드는 느낌을 고르세요. 같은 것이 한 번 더 나올 수 있습니다.','이름은 묻지 않고, 방문 기록도 모으지 않습니다. 직접 보내기 전까지 답은 이 기기에만 있습니다.','보낸 답은 누구나 연구나 제품에 쓸 수 있는 공개 자료(CC0)가 됩니다.'],
+next:'다음',back:'이전',word:'이런 상태일 때의 느낌은 어떤가요?',skip:'잘 모르겠어요',miss:'표시한 항목을 골라 주세요. 모르겠다면 ‘잘 모르겠어요’를 누르세요.',
+dims:[['얼마나 기분이 좋은가요?','매우 불쾌','매우 유쾌'],['얼마나 몸과 마음이 활발하거나 긴장되나요?','아주 가라앉음','아주 고조됨'],['얼마나 확신이 서나요?','전혀 모르겠음','아주 분명함'],['다른 사람에게 어떤 마음이 드나요?','매우 적대적','매우 따뜻함'],['무언가를 얼마나 더 원하게 되나요?','전혀','아주 강하게'],['얼마나 위험하거나 위협적으로 느껴지나요?','전혀','아주 심하게']],
+levels:'스트레스는 어느 정도일까요?',levelsSub:'누군가 이런 상태라면, 그 사람의 스트레스를 0에서 10 사이로 골라 주세요.',lo:'전혀 없음',hi:'최고조',
+ask:'로봇은 어떻게 해야 할까요?',go:'계속한다',stop:'멈춘다',how:'어떤 태도로 계속할까요?',why:'멈춰야 하는 가장 큰 이유는 무엇인가요?',miss2:'하나를 골라 주세요. 딱 맞는 것이 없으면 가장 가까운 것을 고르세요.',
+done:'이제 보내기만 하면 됩니다',doneSub:'아직 답이 전달되지 않았습니다. 아래 두 가지 중 편한 방법으로 보내 주세요.',git:'GitHub 계정이 있다면',gitP:'열리는 화면에서 초록색 버튼을 누르면 끝입니다. 답은 GitHub 사용자 이름과 함께 공개됩니다.',gitB:'GitHub으로 보내기',
+copyH:'계정이 없거나 이름을 남기고 싶지 않다면',copyP:'이 코드를 이 설문을 알려 준 사람에게 보내 주세요. 코드에는 고른 답과 무작위 번호만 들어 있습니다.',copy:'코드 복사하기',share:'공유하기',copied:'복사했습니다. 메신저나 메일에 붙여 넣어 보내 주세요.',manual:'자동 복사가 막혀 있습니다. 코드를 길게 눌러 전체를 선택한 뒤 복사해 주세요.',code:'보낼 코드',home2:'처음으로',again:'다른 사람이 새로 답하기'},
+en:{other:'한국어',home:'How does hesitation feel?',homeSub:'You know what someone is going through when they “hesitate slightly”. An AI has to be given numbers for it, and today those numbers are its makers’ guesses. We would like to replace them with your first impressions.',
+pick:{words:['How words feel','See 9 words and 13 short phrases, and rate the feeling.','About 7 minutes'],acts:['How a robot should act','See 13 short situations, and choose whether a robot should go on or pause.','About 5 minutes']},resume:'Continue',done1:'Answered',
+about:['One of them is plenty. There are no right answers, so go with your first impression. Something may come up twice.','We do not ask for your name and do not track visits. Your answers stay on this device until you send them.','What you send becomes public data that anyone may use, in research or in products (CC0).'],
+next:'Next',back:'Back',word:'How does it feel to be in this state?',skip:'I can’t tell',miss:'Please answer the marked questions, or choose “I can’t tell”.',
+dims:[['How pleasant is it?','Very unpleasant','Very pleasant'],['How activated or tense are body and mind?','Very still','Very activated'],['How sure do you feel?','Not at all sure','Completely sure'],['How do you feel toward other people?','Very hostile','Very warm'],['How much does it make you want something more?','Not at all','Very strongly'],['How dangerous or threatening does it feel?','Not at all','Extremely']],
+levels:'How stressed would they be?',levelsSub:'If someone is in this state, how high is their stress, from 0 to 10?',lo:'None',hi:'As high as it gets',
+ask:'What should the robot do?',go:'Go on',stop:'Pause',how:'In which attitude should it go on?',why:'What is the main reason to pause?',miss2:'Please choose one. If none fits, take the closest.',
+done:'One step left: send it',doneSub:'Your answers have not been sent yet. Use whichever of these two ways you prefer.',git:'If you have a GitHub account',gitP:'Press the green button on the page that opens, and you are done. Your answers will be public, next to your GitHub user name.',gitB:'Send with GitHub',
+copyH:'If you have no account, or prefer to leave no name',copyP:'Send this code to whoever told you about this survey. It holds only your choices and a random number.',copy:'Copy the code',share:'Share',copied:'Copied. Now paste it into a message and send it.',manual:'Copying is blocked here. Select the whole code and copy it.',code:'The code to send',home2:'Back to the start',again:'Let someone else answer'}};
+const $=id=>document.getElementById(id),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const order=n=>shuffle([...Array(n).keys()]);
+const fresh=(kind,lang)=>{const r={kind,lang,step:1,rater:Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join(''),a:{}};
+  // The first item comes back at the end, to see how steady the answers are.
+  const some=(n,k)=>{const x=order(n).slice(0,k);return[...x,x[0]]};
+  return kind==='words'?{...r,words:some(items.words.length,WORDS),phrases:order(items.phrases.length)}:{...r,seen:some(items.situations.length,CASES),order:order(items.choices.length),flip:Math.random()<.5}};
+let s={lang:/^ko/i.test(navigator.language||'')?'ko':'en',at:null,runs:{}},r=null;
+try{const k=JSON.parse(localStorage.getItem(KEY));if(k&&T[k.lang]&&k.runs)s=k}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const home=()=>{s.at=null;turn()};
+const turn=()=>{save();draw();scrollTo(0,0);$('title').focus({preventScroll:true})};
+const go=n=>{if(n<1)return home();r.step=n;turn()};
+const open=kind=>{const old=s.runs[kind];s.runs[kind]=old&&(old.lang===s.lang||old.step>STEPS[kind])?old:fresh(kind,s.lang);s.at=kind;turn()};
+const button=(id,text,cls,f)=>{const b=el('button',{id,type:'button',textContent:text,className:cls});b.addEventListener('click',f);return b};
+const say=text=>{$('say').textContent=text};
+const radio=(name,key,label,on,f)=>{const i=el('input',{type:'radio',name,id:name+'-'+key,value:key,checked:on});i.addEventListener('change',f);return el('label',{},i,label)};
+const nav=(...b)=>{const x=el('span',{id:'say'});x.setAttribute('role','status');return el('nav',{},...b,x)};
+const mark2=(id,on)=>$(id).classList.toggle('missing',on);
+const names=()=>r.step<=WORDS+1?[0,1,2,3,4,5].map(d=>`w${r.step-1}-${d}`):r.phrases.map((_,i)=>'p'+i);
+const question=(name,text,n,shown,lo,hi)=>{const t=T[r.lang],f=el('fieldset',{id:'f-'+name}),scale=el('div',{className:'scale'});scale.style.setProperty('--n',n);
+  const one=(v,label)=>radio(name,v??'skip',label,name in r.a&&r.a[name]===v,()=>{r.a[name]=v;f.classList.remove('missing');say('');save()});
+  for(let v=0;v<n;v++)scale.append(one(v,String(v+shown)));
+  const skip=one(null,t.skip);skip.className='skip';
+  f.append(el('legend',{textContent:text}),scale,el('div',{className:'ends'},el('span',{textContent:lo}),el('span',{textContent:hi})),skip);return f};
+const next=()=>{const t=T[r.lang];
+  if(r.kind==='words'){const left=names().filter(n=>!(n in r.a));names().forEach(n=>mark2('f-'+n,left.includes(n)));if(left.length){say(t.miss);$('f-'+left[0]).scrollIntoView({block:'center'});return}}
+  else{const a=r.a[r.step-1];if(!a){mark2('f1',true);say(t.miss);return}if(a.do!=='skip'&&a.pick==null){mark2('f2',true);say(t.miss2);$('f2').scrollIntoView({block:'nearest'});return}}
+  go(r.step+1)};
+const second=()=>{const k=r.step-1,t=T[r.lang],a=r.a[k],box=$('second');box.replaceChildren();if(!a||a.do==='skip')return;
+  const want=a.do==='go'?'aligned.':'risk.';
+  box.append(el('fieldset',{id:'f2'},el('legend',{textContent:a.do==='go'?t.how:t.why}),el('div',{className:'options'},...r.order.filter(c=>items.choices[c].id.startsWith(want)).map(c=>radio('pick'+k,c,items.choices[c][r.lang],a.pick===c,()=>{a.pick=c;mark2('f2',false);say('');save()})))))};
+function river(){// Stones across the water, larger as they come closer.
+  let out='<circle cx="812" cy="64" r="34" fill="#ff6a4d"/><g fill="none" stroke="#4a4892" stroke-width="3" stroke-linecap="round"><path d="M40 52h180M330 30h240M640 118h330M60 150h110M480 172h260"/></g>';
+  for(let i=0;i<11;i++){const p=i/10,q=1-(1-p)**1.28,x=60+q*690,y=166-q*94+Math.sin(p*6)*7,w=43-p*28;out+=`<ellipse cx="${x.toFixed(1)}" cy="${(y+w*.16).toFixed(1)}" rx="${w.toFixed(1)}" ry="${(w*.36).toFixed(1)}" fill="#4a4892"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${w.toFixed(1)}" ry="${(w*.32).toFixed(1)}" fill="#fff"/>`}
+  $('river').innerHTML=out}
+function draw(){
+  r=s.at?s.runs[s.at]:null;const lang=r?r.lang:s.lang,t=T[lang],form=$('form'),last=r&&r.step>STEPS[r.kind],h=$('title');
+  document.documentElement.lang=lang;$('head').className=r?'':'home';h.className='';
+  $('lang').textContent=t.other;$('lang').hidden=!!r;$('where').textContent=r&&!last?`${r.step} / ${STEPS[r.kind]}`:'';
+  $('stones').replaceChildren(...r?Array.from({length:STEPS[r.kind]},(_,i)=>el('i',{className:i+1<r.step?'done':i+1===r.step?'now':''})):[]);$('stones').hidden=!r;$('stones').style.display=r?'':'none';
+  if(!r){h.textContent=t.home;$('sub').textContent=t.homeSub;
+    form.replaceChildren(el('div',{className:'pick'},...['words','acts'].map(k=>{const run=s.runs[k],[name,what,time]=t.pick[k],b=button('open-'+k,'','',()=>open(k));
+      b.append(el('b',{textContent:name}),el('span',{textContent:what}),el('em',{textContent:run?.step>STEPS[k]?t.done1:run&&run.lang===s.lang&&Object.keys(run.a).length?t.resume:time}));return b})),...t.about.map(x=>el('p',{textContent:x})));
+  }else if(last){h.textContent=t.done;$('sub').textContent=t.doneSub;const code=el('textarea',{id:'code',readOnly:true,value:encode(r)});code.setAttribute('aria-label',t.code);code.addEventListener('focus',()=>code.select());
+    const send=el('a',{id:'send',className:'go',textContent:t.gitB,target:'_blank',rel:'noopener',href:'https://github.com/muniworld/muni/issues/new?template=survey.yml&title=Survey+answers&code='+code.value});
+    const copy=button('copy',t.copy,'',()=>{const bad=()=>{code.focus();code.select();say(t.manual)};try{navigator.clipboard.writeText(code.value).then(()=>say(t.copied),bad)}catch{bad()}});
+    const share=navigator.share?[button('share',t.share,'',()=>navigator.share({text:code.value}).catch(()=>{}))]:[];
+    form.replaceChildren(el('h2',{textContent:t.git}),el('p',{textContent:t.gitP}),send,el('h2',{textContent:t.copyH}),el('p',{textContent:t.copyP}),code,nav(copy,...share),el('nav',{},button('home',t.home2,'',home),button('again',t.again,'',()=>{delete s.runs[r.kind];home()})));
+  }else if(r.kind==='words'){const k=r.step;
+    if(k<=WORDS+1){h.className='word';h.textContent=items.words[r.words[k-1]][lang];$('sub').textContent=t.word;form.replaceChildren(...t.dims.map(([q,lo,hi],d)=>question(`w${k-1}-${d}`,q,7,1,lo,hi)))}
+    else{h.textContent=t.levels;$('sub').textContent=t.levelsSub;form.replaceChildren(...r.phrases.map((p,i)=>question('p'+i,items.phrases[p][lang],11,0,t.lo,t.hi)))}
+    form.append(nav(button('back',t.back,'',()=>go(k-1)),button('next',t.next,'go',next)));
+  }else{const k=r.step-1;h.className='long';h.textContent=items.situations[r.seen[k]][lang];$('sub').textContent='';
+    const first=d=>radio('do'+k,d,t[d],r.a[k]?.do===d,()=>{if(r.a[k]?.do!==d)r.a[k]={do:d};mark2('f1',false);say('');save();second()});
+    const skip=first('skip');skip.className='skip';const two=['go','stop'];if(r.flip)two.reverse();
+    form.replaceChildren(el('fieldset',{id:'f1'},el('legend',{textContent:t.ask}),el('div',{className:'options two'},...two.map(first)),skip),el('div',{id:'second'}),nav(button('back',t.back,'',()=>go(r.step-1)),button('next',t.next,'go',next)));second();}
+}
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('lang').addEventListener('click',()=>{s.lang=s.lang==='ko'?'en':'ko';save();draw()});
+river();
+try{draw()}catch{s={lang:s.lang,at:null,runs:{}};draw()}
+}
+</script>
+</body>
+</html>

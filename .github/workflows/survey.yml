@@ -1,0 +1,29 @@
+name: Survey
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  thank:
+    if: contains(github.event.issue.labels.*.name, 'survey') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # What people write is only ever read as data, from the environment.
+      - env:
+          BODY: ${{ github.event.issue.body }}
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if node survey/answers.mjs check; then
+            gh issue close "$NUMBER" --comment "Your answers have arrived, thank you. This issue is closed only to keep the list tidy; the answers still count. To take them back, edit the issue and remove the code.
+
+          답이 잘 도착했습니다. 고맙습니다. 목록을 정리하려고 이슈를 닫을 뿐, 답은 그대로 쓰입니다. 답을 거두고 싶다면 이슈를 수정해 코드를 지워 주세요."
+          else
+            gh issue comment "$NUMBER" --body "The code is not complete. Please copy it again from the survey page and edit this issue.
+
+          코드가 온전하지 않습니다. 설문 페이지에서 다시 복사해 이 이슈를 수정해 주세요."
+          fi
