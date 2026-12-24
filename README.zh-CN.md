@@ -1,0 +1,60 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo.svg" alt="Muni" width="300">
+</picture>
+
+### 直觉提议，证明决定。
+
+一门小巧的语言，为在现实世界中、在人身边行动的 AI 而设计。
+
+[![CI](https://github.com/softkid/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/softkid/muni/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
+[![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
+
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [Español](README.es.md)
+
+</div>
+
+![一个必须与人保持 0.8 米距离的机器人通过了证明；改动一个数字后，Muni 拒绝了它，并给出会靠得太近的情形。](assets/demo.gif)
+
+我们希望 AI 能察觉人的犹豫并作出回应，却不希望把任何人的安全押在它是否猜对上。
+
+在 Muni 中，你写下智能体能感知什么、可以做什么，以及什么绝对不能发生。
+
+- **直觉层**读取“轻微的犹豫”这样的线索并提出行动。它可以是一张简单的表，也可以是大模型，而且**允许出错**。
+- **证明核心**在程序运行之前，用几毫秒证明任何提议都无法打破你的规则。
+
+如果某个提议在那一刻不能被证明是安全的，智能体就改做已被证明安全的动作。
+
+## 试一试
+
+需要 [Rust](https://rustup.rs) 1.82 或更高版本。
+
+```bash
+cargo install --git https://github.com/softkid/muni-cli
+```
+
+```bash
+muni new greeter.muni
+```
+
+```bash
+muni run greeter.muni --world worst
+```
+
+把文件中的 `1.3m` 改成 `1.2m` 再运行一次：Muni 会拒绝运行，并告诉你什么情况下会出错。
+
+## 了解更多
+
+- [示例](examples/)：机器人、房间、电池、充电桩、雨水箱
+- [语言说明](spec/language.md)、[保证与局限](spec/guarantees.md)（英文）
+- [“沉默的智者”的故事](docs/story.md)（英文）
+
+Muni 是研究原型，请勿用它保障人身安全。本页只是简短介绍，最新内容以[英文版](README.md)为准。
+
+## 参与进来
+
+不需要懂形式化证明。试着弄坏它、把你熟悉的系统写成示例、改进这份翻译，都很有帮助。请看 [CONTRIBUTING](CONTRIBUTING.md)。可以用中文提交 issue。

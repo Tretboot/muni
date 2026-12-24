@@ -1,12 +1,32 @@
-# Muni
+<div align="center">
 
-> **수학적 증명과 사람의 직관이 만나는 곳. 몸을 가진 AI와 월드모델을 위한 의도 기반 언어입니다.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo.svg" alt="Muni" width="300">
+</picture>
 
-[English](README.md)
+### 직관이 제안하고, 증명이 결정합니다.
 
-Muni는 현실에서, 사람 곁에서 움직이는 시스템을 위한 작은 언어입니다. 로봇, 방, 차량, 배터리, 소프트웨어 에이전트가 모두 될 수 있습니다. 에이전트가 무엇을 느끼고, 무엇을 할 수 있고, 무엇이 절대 일어나면 안 되는지를 적습니다. 그러면 두 계층이 함께 일합니다.
+현실에서, 사람 곁에서 움직이는 AI를 위한 작은 언어입니다.
 
-- **직관 계층**은 "살짝 망설이는 느낌" 같은 단서를 읽고 행동을 제안합니다. 간단한 표일 수도, 큰 모델일 수도 있으며, 틀려도 괜찮습니다.
+[![CI](https://github.com/softkid/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/softkid/muni/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
+[![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
+
+[English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
+
+[시작하기](#시작하기) · [예제](#무엇을-만들-수-있나요) · [언어](spec/language.md) · [참여하기](CONTRIBUTING.md) · [이야기](docs/story.ko.md)
+
+</div>
+
+![사람과 0.8m 거리를 지켜야 하는 로봇이 증명됩니다. 숫자 하나를 바꾸면 Muni가 거절하고, 어떤 상황에서 너무 가까워지는지 보여 줍니다.](assets/demo.gif)
+
+AI가 사람의 망설임을 알아채고 그에 맞게 움직이면 좋겠습니다. 하지만 그 짐작이 맞았는지에 누군가의 안전을 걸고 싶지는 않습니다.
+
+Muni에서는 그러지 않아도 됩니다. 에이전트가 무엇을 느끼고, 무엇을 할 수 있고, 무엇이 절대 일어나면 안 되는지를 적습니다. 그러면 두 계층이 함께 일합니다.
+
+- **직관 계층**은 "살짝 망설이는 느낌" 같은 단서를 읽고 행동을 제안합니다. 간단한 표일 수도, 큰 모델일 수도 있으며, **틀려도 괜찮습니다**.
 - **증명 코어**는 프로그램이 실행되기 전에, 어떤 제안도 규칙을 깰 수 없다는 것을 몇 밀리초 안에 증명합니다.
 
 제안이 그 순간 안전하다고 증명되지 않으면, 에이전트는 증명된 안전한 행동을 대신 합니다.
@@ -28,6 +48,26 @@ muni run greeter.muni --world worst
 ```
 
 예제는 [`examples/observer.muni`](examples/observer.muni)에서, 문법은 [언어 설명서](spec/language.md)에서 볼 수 있습니다.
+
+`--world worst`는 사람이 언제나 가장 곤란한 쪽으로 움직이는 세계입니다. 파일에서 `1.3m`를 `1.2m`로 바꾸고 다시 실행해 보세요. Muni가 실행을 거절하고, 언제 잘못되는지 보여 줍니다.
+
+브라우저가 편하다면 [플레이그라운드](playground/)를 쓰세요. 네트워크 없이도 돌아가는 파일 하나입니다.
+
+## 무엇을 만들 수 있나요
+
+Muni는 로봇만을 위한 언어가 아닙니다. 아래는 모두 바로 실행하고 고쳐 볼 수 있는 프로그램입니다.
+
+| 예제 | AI가 무엇을 제안하든 증명되는 것 |
+| :--- | :--- |
+| [사람 곁의 로봇](examples/observer.muni) | 0.8m보다 가까이 가지 않습니다 |
+| [그리퍼](examples/gripper.muni) | 약한 물건은 5N 이하로 잡습니다 |
+| [함께 쓰는 방](examples/room.muni) | 18~25°C를 지키고, 그 안에서는 사람들의 느낌을 따릅니다 |
+| [가정용 배터리](examples/battery.muni) | 정전에 대비한 몫은 팔지 않습니다 |
+| [퓨즈 하나를 나눠 쓰는 충전기 두 대](examples/garage.muni) | 둘이 합쳐 24A를 넘지 않습니다 |
+| [빗물 탱크](examples/tank.muni) | 넘치지 않고, 펌프가 헛돌지 않습니다 |
+| [실제 물리로 움직이는 수레](examples/cart.muni) | 같은 증명을 MuJoCo 물리 엔진에서 시험합니다 |
+
+여기에 어울리는 시스템을 아신다면 [알려 주세요](https://github.com/softkid/muni/issues/new?template=example.yml). 코드를 쓰지 않아도 되고, 한국어로 쓰셔도 됩니다.
 
 ## 핵심 개념
 
@@ -61,6 +101,22 @@ Muni는 연구용 시제품입니다. 외부 감사를 받지 않았으므로 �
 ## 로드맵
 
 Muni는 로봇만이 아니라 현실에서 움직이는 모든 시스템을 위한 언어입니다. [버전 1](roadmap/v1.ko.md)에서 핵심을 완성합니다. 더 다양한 물리량, 물리 시뮬레이션, 여러 에이전트의 안전, 플레이그라운드는 끝났습니다. 바이너리가 담긴 첫 릴리스와, 많은 사람의 응답에서 나온 값이 남았습니다.
+
+## 함께해 주세요
+
+아직 젊은 프로젝트라 한 사람이 방향을 바꿀 수 있습니다. 증명을 몰라도 됩니다.
+
+- **깨뜨려 보세요.** 증명됐는데도 규칙이 깨지는 프로그램을 찾아 주시면 가장 큰 도움이 됩니다.
+- **잘 아는 시스템을 가져와 주세요.** 온실, 승강기, 수액 펌프 같은 것도 좋습니다.
+- **연결해 주세요.** 모델, 시뮬레이터, 편집기 무엇이든 좋습니다.
+
+[CONTRIBUTING](CONTRIBUTING.md)(영어)에 시작하는 방법과 첫 과제가 있습니다. 이슈는 한국어로 쓰셔도 됩니다.
+
+## 이름의 뜻
+
+*무니*는 말없이 있는 현자를 뜻하는 옛 인도 말입니다. 로고에서는 **i**의 점이 자리를 옮겨 **m** 위에 조용히 앉아 있습니다. 돌을 두드리는 노인과, 틀려도 괜찮은 아이가 나오는 [짧은 이야기](docs/story.ko.md)도 있습니다.
+
+[![새벽 강가. 징검돌이 강을 건너 이어지고, 노인과 아이가 나란히 앉아 있다.](assets/story.svg)](docs/story.ko.md)
 
 ## 라이선스
 
