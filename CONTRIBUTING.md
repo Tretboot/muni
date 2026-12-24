@@ -10,7 +10,7 @@ Thank you for looking. Questions, doubts and half-finished ideas are welcome, in
 | know a real system well | [describe it](https://github.com/softkid/muni/issues/new?template=example.yml), and we work out the rule together |
 | work with models or simulators | connect one through the [engine](spec/engine-protocol.md) or [world](spec/world-protocol.md) protocol, in any language |
 | write Rust | pick one of the first tasks below |
-| speak another language | correct or add a README |
+| speak another language | correct or add a README, starting with a [translation issue](https://github.com/softkid/muni/issues/new?template=translation.yml) |
 | are new here | tell us where you got stuck. You only see it for the first time once |
 
 ## Start
