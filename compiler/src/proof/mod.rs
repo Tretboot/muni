@@ -7,6 +7,9 @@
 
 pub mod kernel;
 pub mod prover;
+mod team;
+
+pub use team::prove_team;
 
 use crate::diag::{Diagnostic, Span};
 use crate::linear::{Atom, Lin, Var};
@@ -31,6 +34,8 @@ struct Claim<'a> {
     span: Span,
     /// `None` for the start of the agent.
     action: Option<&'a Action>,
+    /// What to do if it cannot be proved, if there is something better to say.
+    help: Option<String>,
 }
 
 /// Returns the proofs that succeeded, and adds a message for each that failed.
@@ -54,11 +59,11 @@ fn prove_all(agent: &Agent, diags: &mut Vec<Diagnostic>, proofs: &mut Vec<Proof>
         return Some(());
     }
     for a in &agent.asserts {
-        let claim = Claim { text: &a.claim.text, span: a.claim.span, action: None };
+        let claim = Claim { text: &a.claim.text, span: a.claim.span, action: None, help: None };
         goal(agent, &start, &a.claim.atom, &a.when, |v| v, claim, diags, proofs)?;
     }
     for (text, span, atom) in var_ranges(agent, Var::Now)? {
-        goal(agent, &start, &atom, &[], |v| v, Claim { text: &text, span, action: None }, diags, proofs)?;
+        goal(agent, &start, &atom, &[], |v| v, Claim { text: &text, span, action: None, help: None }, diags, proofs)?;
     }
 
     // Each action: the invariants hold before it, and must hold after it.
@@ -80,18 +85,18 @@ fn prove_all(agent: &Agent, diags: &mut Vec<Diagnostic>, proofs: &mut Vec<Proof>
                     .help("its `requires` contradicts the invariants or the declared ranges"),
             );
         }
-        transition(agent, action, &mut step)?;
+        transition(agent, action, &mut step, |_| true)?;
 
         let next = |v| match v {
             Var::Now(i) => Var::Next(i),
             other => other,
         };
         for a in &agent.asserts {
-            let claim = Claim { text: &a.claim.text, span: a.claim.span, action: Some(action) };
+            let claim = Claim { text: &a.claim.text, span: a.claim.span, action: Some(action), help: None };
             goal(agent, &step, &a.claim.atom, &a.when, next, claim, diags, proofs)?;
         }
         for (text, span, atom) in var_ranges(agent, Var::Next)? {
-            let claim = Claim { text: &text, span, action: Some(action) };
+            let claim = Claim { text: &text, span, action: Some(action), help: None };
             goal(agent, &step, &atom, &[], |v| v, claim, diags, proofs)?;
         }
     }
@@ -153,9 +158,10 @@ fn assume(a: &Assert, p: &mut Problem) -> Option<()> {
 }
 
 /// Describes every value after the action. A sensor that reaches the end of its
-/// range stays there, which gives three cases.
-fn transition(agent: &Agent, action: &Action, p: &mut Problem) -> Option<()> {
-    for (i, q) in agent.quantities.iter().enumerate() {
+/// range stays there, which gives three cases. Leaving out a quantity that nobody
+/// asks about is always correct: less is known then.
+fn transition(agent: &Agent, action: &Action, p: &mut Problem, about: impl Fn(usize) -> bool) -> Option<()> {
+    for (i, q) in agent.quantities.iter().enumerate().filter(|(i, _)| about(*i)) {
         let (now, next) = (Lin::var(Var::Now(i)), Lin::var(Var::Next(i)));
         let effect = action.effects.iter().find(|e| e.target == i);
         let moved = match effect {
@@ -232,13 +238,13 @@ fn goal(
             )),
         },
         Outcome::Possible(model) => {
-            let help = match claim.action {
+            let help = claim.help.unwrap_or_else(|| match claim.action {
                 None => "add what must be true at the beginning, as in `start when ...`".to_string(),
                 Some(a) if a.requires.is_empty() && !a.is_reflex() => {
                     format!("add `requires ...` to `{}` so that it only runs when this is safe", a.name)
                 }
                 Some(a) => format!("tighten `{}`, or the ranges and drift it relies on", a.name),
-            };
+            });
             diags.push(
                 Diagnostic::error(claim.span, format!("cannot prove that `{}` holds {place}", claim.text))
                     .note(format!("counterexample: {}", describe(agent, claim.action, &p, &model)))

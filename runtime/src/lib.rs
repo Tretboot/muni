@@ -8,8 +8,10 @@ mod executor;
 mod external;
 mod reference;
 mod sim;
+mod team;
 
 pub use executor::{Executor, Halt, StartError};
 pub use external::{ExternalEngine, ExternalWorld};
 pub use reference::ReferenceLayer;
 pub use sim::{Disturbance, SimWorld};
+pub use team::TeamExecutor;

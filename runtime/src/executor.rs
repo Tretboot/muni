@@ -10,6 +10,7 @@ use std::fmt;
 pub enum StartError {
     NotProved,
     NoSuchAgent(String),
+    NoSuchTeam(String),
     SensorFailed(String),
     /// A start condition or a declared range is false right now.
     NotReady(String),
@@ -20,6 +21,7 @@ impl fmt::Display for StartError {
         match self {
             StartError::NotProved => write!(f, "this program is not proved, so it cannot run"),
             StartError::NoSuchAgent(n) => write!(f, "there is no agent `{n}`"),
+            StartError::NoSuchTeam(n) => write!(f, "there is no team `{n}`"),
             StartError::SensorFailed(n) => write!(f, "cannot start: no reading for `{n}`"),
             StartError::NotReady(c) => write!(f, "cannot start: `{c}` is not true"),
         }
@@ -91,8 +93,20 @@ impl<'a> Executor<'a> {
         &self.values
     }
 
+    pub(crate) fn source(&self) -> &'a Agent {
+        self.agent
+    }
+
     /// Runs one tick.
     pub fn step(&mut self, world: &mut dyn World, intuition: &mut dyn IntuitionLayer) -> Result<TickRecord, Halt> {
+        let mut record = self.begin(world);
+        let covered = record.breaches.is_empty() && record.invariants_hold;
+        self.finish(world, intuition, &mut record, covered)?;
+        Ok(record)
+    }
+
+    /// The first half of a tick: takes new readings and checks them.
+    pub(crate) fn begin(&mut self, world: &mut dyn World) -> TickRecord {
         let agent = self.agent;
         let mut record = TickRecord { tick: self.tick, agent: agent.name.clone(), ..Default::default() };
         if self.tick > 0 {
@@ -104,14 +118,25 @@ impl<'a> Executor<'a> {
         record.invariants_hold =
             agent.asserts.iter().all(|a| holds(&a.claim, values, &[]) || !a.when.iter().all(|w| holds(w, values, &[])));
         record.goal_gap = goal_gap(agent, values);
+        record
+    }
 
+    /// The second half: picks an action and carries it out. Outside the proof's
+    /// assumptions it is not `covered`, and only the fallback is acceptable.
+    pub(crate) fn finish(
+        &mut self,
+        world: &mut dyn World,
+        intuition: &mut dyn IntuitionLayer,
+        record: &mut TickRecord,
+        covered: bool,
+    ) -> Result<(), Halt> {
+        let agent = self.agent;
+        let values = &self.values;
         // The intuition layer only ranks. What may run is decided below.
-        let mut candidates = self.candidates(intuition, &mut record);
+        let mut candidates = self.candidates(intuition, record);
         candidates.sort_by(|a, b| {
             b.confidence.total_cmp(&a.confidence).then(a.rule.is_symbol.cmp(&b.rule.is_symbol))
         });
-        // Outside the proof's assumptions, only the fallback is acceptable.
-        let covered = record.breaches.is_empty() && record.invariants_hold;
         let mut chosen: Option<(&Action, Vec<Rat>)> = None;
         for c in candidates {
             let action = &agent.actions[c.intend.action];
@@ -148,7 +173,7 @@ impl<'a> Executor<'a> {
         let command = self.apply(action, &args).ok_or(Halt)?;
         world.act(&command);
         self.tick += 1;
-        Ok(record)
+        Ok(())
     }
 
     /// Takes new readings and notes every assumption that they break.
@@ -296,7 +321,7 @@ fn eval(e: &Lin, values: &[Rat], args: &[Rat]) -> Option<Rat> {
 }
 
 /// False if the condition cannot be evaluated exactly, which is the safe answer.
-fn holds(c: &Condition, values: &[Rat], args: &[Rat]) -> bool {
+pub(crate) fn holds(c: &Condition, values: &[Rat], args: &[Rat]) -> bool {
     use muni_compiler::linear::Rel;
     eval(&c.atom.expr, values, args).is_some_and(|v| match c.atom.rel {
         Rel::Ge => !v.is_neg(),

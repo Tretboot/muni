@@ -30,6 +30,12 @@ Then each action gets one answer, which repeats its `id`:
 | `expected` | How the action is declared to change what is sensed. Often this is all that a simulator needs |
 | `values` | What is sensed after the action was carried out and one tick has passed |
 
+The members of a [team](language.md#teams) act at the same time, so they share one message. Its names say which member is meant, and `expected` already adds up what they do to the same thing:
+
+```json
+{"type":"act","id":1,"action":"left.come_closer + right.stay","args":{"left.by":0.2},"expected":{"left.gap":-0.2}}
+```
+
 If something is wrong the world answers `{"type":"error","message":"..."}`, which stops it.
 
 ## Rules

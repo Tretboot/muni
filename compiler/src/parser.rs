@@ -39,10 +39,13 @@ pub fn parse(src: &str) -> R<File> {
             let start = p.bump().1;
             let part = p.part(start)?;
             file.parts.push(part);
+        } else if p.at_word("team") {
+            p.bump();
+            file.teams.push(p.team()?);
         } else if *p.peek() == Tok::Eof {
             return Ok(file);
         } else {
-            return Err(p.unexpected("`agent`, `part` or `const`"));
+            return Err(p.unexpected("`agent`, `team`, `part` or `const`"));
         }
     }
 }
@@ -256,6 +259,38 @@ impl Parser {
         }
         let close = self.expect("}")?;
         Ok(Agent { name, items, close })
+    }
+
+    fn team(&mut self) -> R<Team> {
+        let name = self.simple_name("a name for the team")?;
+        let mut team = Team { name, members: vec![], links: vec![], start: vec![], invariants: vec![] };
+        self.expect("{")?;
+        while !self.eat("}") {
+            let start = self.span();
+            if self.eat_word("agent") {
+                let name = self.simple_name("a name for this member")?;
+                self.expect(":")?;
+                team.members.push((name, self.simple_name("the name of an agent")?));
+            } else if self.eat_word("link") {
+                let mut ends = vec![self.quantity()?];
+                self.expect("=")?;
+                ends.push(self.quantity()?);
+                while self.eat("=") {
+                    ends.push(self.quantity()?);
+                }
+                let drift = if self.eat_word("drift") { Some(self.expr()?) } else { None };
+                team.links.push(Link { ends, drift, span: start.to(self.prev_span()) });
+            } else if self.at_word("start") || self.at_word("invariant") {
+                match self.item()? {
+                    Item::Start(c) => team.start.extend(c),
+                    Item::Invariant { name, asserts } => team.invariants.push((name, asserts)),
+                    _ => {}
+                }
+            } else {
+                return Err(self.unexpected("`agent`, `link`, `start`, `invariant` or `}`"));
+            }
+        }
+        Ok(team)
     }
 
     fn part(&mut self, start: Span) -> R<Part> {

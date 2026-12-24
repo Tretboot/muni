@@ -259,7 +259,11 @@ impl World for ExternalWorld {
             id,
             action: action.clone(),
             args: (command.args.iter())
-                .map(|(n, v)| (n.clone(), shown(v, self.args.get(&(action.clone(), n.clone())))))
+                .map(|(n, v)| {
+                    // Members of a team act together, as in `left.warm + right.wait`.
+                    let scale = action.split(" + ").find_map(|a| self.args.get(&(a.to_string(), n.clone())));
+                    (n.clone(), shown(v, scale))
+                })
                 .collect(),
             expected: command.expected.iter().map(|(n, v)| (n.clone(), shown(v, self.scales.get(n)))).collect(),
         };

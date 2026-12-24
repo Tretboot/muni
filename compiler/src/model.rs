@@ -6,12 +6,14 @@ use crate::intent::{Domain, IntentState, Manner};
 use crate::linear::{Atom, Lin, Rel, Var};
 use crate::parts;
 use crate::rational::Rat;
+use crate::team::{self, Team};
 use crate::units::{self, Dim, RATIO};
 use std::collections::{BTreeMap, HashSet};
 
 #[derive(Clone, Debug)]
 pub struct Program {
     pub agents: Vec<Agent>,
+    pub teams: Vec<Team>,
 }
 
 #[derive(Clone, Debug)]
@@ -136,11 +138,11 @@ struct Typed {
     dim: Dim,
 }
 
-type R<T> = Result<T, Diagnostic>;
+pub(crate) type R<T> = Result<T, Diagnostic>;
 
 pub fn resolve(src: &str, file: &ast::File) -> Result<Program, Vec<Diagnostic>> {
     let mut errors = vec![];
-    let mut cx = Cx { src, consts: BTreeMap::new(), quantities: vec![], params: vec![] };
+    let mut cx = Cx { src, consts: BTreeMap::new(), quantities: vec![], params: vec![], aliases: BTreeMap::new() };
     for c in &file.consts {
         if let Err(e) = cx.add_const(c) {
             errors.push(e);
@@ -157,7 +159,7 @@ pub fn resolve(src: &str, file: &ast::File) -> Result<Program, Vec<Diagnostic>> 
             errors.push(duplicate(&a.name));
         }
         // `tick` belongs to one agent, so each starts from the file's constants.
-        let mut local = Cx { src, consts: cx.consts.clone(), quantities: vec![], params: vec![] };
+        let mut local = Cx { src, consts: cx.consts.clone(), quantities: vec![], params: vec![], aliases: BTreeMap::new() };
         let mut found = vec![];
         match local.agent(a, &file.parts, &mut found) {
             Ok(agent) => agents.push(agent),
@@ -166,24 +168,38 @@ pub fn resolve(src: &str, file: &ast::File) -> Result<Program, Vec<Diagnostic>> 
         parts::say_where(&mut found, a, &file.parts);
         errors.append(&mut found);
     }
+    let mut teams: Vec<Team> = vec![];
     if errors.is_empty() {
-        Ok(Program { agents })
+        for t in &file.teams {
+            if agents.iter().any(|a| a.name == t.name.text) || teams.iter().any(|o| o.name == t.name.text) {
+                errors.push(duplicate(&t.name));
+            }
+            match team::resolve(src, t, &agents, &cx.consts) {
+                Ok(team) => teams.push(team),
+                Err(e) => errors.push(e),
+            }
+        }
+    }
+    if errors.is_empty() {
+        Ok(Program { agents, teams })
     } else {
         Err(errors)
     }
 }
 
-struct Cx<'a> {
-    src: &'a str,
-    consts: BTreeMap<String, (Rat, Dim)>,
-    quantities: Vec<Quantity>,
-    params: Vec<Param>,
+pub(crate) struct Cx<'a> {
+    pub src: &'a str,
+    pub consts: BTreeMap<String, (Rat, Dim)>,
+    pub quantities: Vec<Quantity>,
+    pub params: Vec<Param>,
+    /// Other names of quantities.
+    pub aliases: BTreeMap<String, String>,
 }
 
-fn overflow(span: Span) -> Diagnostic {
+pub(crate) fn overflow(span: Span) -> Diagnostic {
     Diagnostic::error(span, "the numbers here are too large or too precise to handle exactly")
 }
-fn duplicate(n: &Name) -> Diagnostic {
+pub(crate) fn duplicate(n: &Name) -> Diagnostic {
     Diagnostic::error(n.span, format!("`{}` is defined twice", n.text))
 }
 
@@ -213,7 +229,8 @@ impl Cx<'_> {
     }
 
     fn find_quantity(&self, n: &Name) -> R<usize> {
-        self.quantities.iter().position(|q| q.name == n.text).ok_or_else(|| self.unknown(n))
+        let name = self.aliases.get(&n.text).unwrap_or(&n.text);
+        self.quantities.iter().position(|q| q.name == *name).ok_or_else(|| self.unknown(n))
     }
     fn unknown(&self, n: &Name) -> Diagnostic {
         let names = (self.quantities.iter().map(|q| q.name.as_str()))
@@ -290,7 +307,7 @@ impl Cx<'_> {
             Err(Diagnostic::error(e.span(), "this must be a constant"))
         }
     }
-    fn constant_of(&self, e: &ast::Expr, dim: Dim) -> R<Rat> {
+    pub fn constant_of(&self, e: &ast::Expr, dim: Dim) -> R<Rat> {
         let (v, d) = self.constant(e)?;
         expect_dim(d, dim, e.span())?;
         Ok(v)
@@ -304,7 +321,7 @@ impl Cx<'_> {
         Ok((lo, hi))
     }
 
-    fn condition(&self, c: &ast::Compare) -> R<Condition> {
+    pub fn condition(&self, c: &ast::Compare) -> R<Condition> {
         let (l, r) = (self.expr(&c.left)?, self.expr(&c.right)?);
         expect_dim(r.dim, l.dim, c.right.span())?;
         let span = c.span();
@@ -319,7 +336,7 @@ impl Cx<'_> {
         let text = c.text.clone().unwrap_or_else(|| self.src[span.start..span.end].to_string());
         Ok(Condition { atom: Atom::new(expr, rel), text, span })
     }
-    fn conditions(&self, cs: &[ast::Compare]) -> R<Vec<Condition>> {
+    pub fn conditions(&self, cs: &[ast::Compare]) -> R<Vec<Condition>> {
         cs.iter().map(|c| self.condition(c)).collect()
     }
 
@@ -676,7 +693,7 @@ fn find_action(actions: &[Action], n: &Name) -> R<usize> {
     })
 }
 
-fn expect_dim(found: Dim, wanted: Dim, span: Span) -> R<()> {
+pub(crate) fn expect_dim(found: Dim, wanted: Dim, span: Span) -> R<()> {
     if found == wanted {
         Ok(())
     } else {

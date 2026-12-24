@@ -29,6 +29,7 @@ pub mod parser;
 pub mod parts;
 pub mod proof;
 pub mod rational;
+pub mod team;
 pub mod units;
 
 pub use diag::{Diagnostic, Severity, Span};
@@ -72,6 +73,12 @@ pub fn check(src: &str) -> Report {
                 let before = diagnostics.len();
                 proofs.extend(proof::prove(agent, &mut diagnostics));
                 parts::say_where(&mut diagnostics[before..], source, &file.parts);
+            }
+            // The proof about a team builds on those about its members.
+            if !diagnostics.iter().any(|d| d.severity == Severity::Error) {
+                for team in &program.teams {
+                    proofs.extend(proof::prove_team(team, &program.agents, &mut diagnostics));
+                }
             }
             Report { program: Some(program), proofs, diagnostics }
         }

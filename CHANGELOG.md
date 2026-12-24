@@ -10,6 +10,8 @@ Language:
 - Values are shown in the unit that people use, such as `kWh`.
 - **Can break programs:** where `km/h` divided `1km` by a constant called `h`, it is now a unit. The same goes for the other new units with a `/`.
 
+- `team` proves invariants over several agents that act at the same time ([RFC 0007](rfcs/0007-teams.md)).
+
 Standard library: `keep_warm`, `keep_charge` and `keep_level`.
 
 Worlds:

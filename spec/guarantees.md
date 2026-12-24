@@ -10,11 +10,11 @@ Suppose `muni check` accepts a program, and suppose that while it runs:
 
 Then every `invariant` and every range of a `var` is true at every tick, for every possible behavior of the intuition layer.
 
-The proof is by induction. The invariants hold at the start. Each action keeps them whenever its `requires` is true, for every value of its parameters, and the fallback keeps them always. The runtime only runs an action when its `requires` is true.
+The proof is by induction. The invariants hold at the start. Each action keeps them whenever its `requires` is true, for every value of its parameters, and the fallback keeps them always. The runtime only runs an action when its `requires` is true. For a team, the step is one action of every member, in every combination.
 
 ## What happens when an assumption is broken
 
-The runtime compares every reading with what the assumptions allow. If a reading is missing or outside, the tick is marked with the reason, every suggestion is held back, and the fallback runs. The same happens while an invariant is false. This is a best effort: outside its assumptions the proof says nothing.
+The runtime compares every reading with what the assumptions allow. If a reading is missing or outside, the tick is marked with the reason, every suggestion is held back, and the fallback runs. The same happens while an invariant is false. In a team this holds back every member, because they are proved together. This is a best effort: outside its assumptions the proof says nothing.
 
 ## What you have to trust
 
@@ -30,7 +30,8 @@ The intuition layer is not trusted. It can return nonsense, crash or hang. An en
 - **Time.** Muni does not prove that a tick finishes in time.
 - **Between ticks.** Invariants are about the moments when the agent reads its sensors.
 - **Liveness.** A program that always falls back is safe and useless. `goal` measures progress but proves nothing.
-- **Several agents.** Each agent is proved on its own, with others as part of its environment.
+- **Agents outside a team.** A [team](language.md#teams) is proved together. Any other agent is part of the environment, and must be covered by `drift`.
+- **Members of a team that do not keep time together.** The proof assumes that they sense the same moment and act in the same tick. If they run on different machines, something has to make sure of that.
 - **Nonlinear facts.** Products of two changing values are rejected.
 - **Very large proofs.** The prover gives up at a limit and reports the claim as not proved. It never guesses.
 
