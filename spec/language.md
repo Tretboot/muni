@@ -1,10 +1,10 @@
-# The Muni language, version 0.1
+# The Muni language, version 0.2
 
 This describes what the compiler accepts today. It can change while Muni is experimental.
 
 ## A file
 
-A file contains constants and agents. Comments start with `//`. Line breaks have no meaning.
+A file contains constants, [parts](#parts) and agents. Comments start with `//`. Line breaks have no meaning.
 
 ```muni
 const SAFE_DISTANCE = 0.8m
@@ -89,7 +89,15 @@ fallback retreat
 - The body says what changes. A `sense` quantity can only be moved with `+=` and `-=`, which describes the expected effect in the world. It must have a `drift`.
 - All right-hand sides use the values from before the action, and each quantity can be changed once.
 - An `action` has an `aligned` intent, by default the agent's. A `reflex` has a `reflex` state and no parameters.
-- `fallback` names a reflex without `requires`. It runs whenever nothing else can.
+- `fallback` names a reflex without `requires`. It runs whenever nothing else can. If there are several `fallback` lines, their reflexes run together as one, so they cannot change the same quantity.
+
+### Guards
+
+```muni
+guard distance(self, human) >= 0.95m
+```
+
+A guard is added to the `requires` of every action and reflex that does not change any quantity in it. Use it for something that has to be true before the agent spends a tick on anything else. The fallback is not guarded, and an action that changes one of the quantities needs its own `requires`.
 
 ### Perception
 
@@ -134,6 +142,33 @@ goal keep_company {
 ```
 
 Invariants are proved. Goals are not: the runtime measures how far the agent is from meeting them, which is what learning uses.
+
+## Parts
+
+A part is a group of items that several agents can use:
+
+```muni
+part soft_hold(strongest: force = 5N) {
+  var grip.force: force in 0N..strongest = 0N
+  reflex let_go: reflex.release { grip.force = 0N }
+  action hold(amount: force in 0N..strongest) { grip.force = amount }
+}
+
+agent Helper {
+  state: observed.touching
+  intent: aligned.gentle
+  use soft_hold(strongest = 3N)
+  fallback let_go
+}
+```
+
+- `use` copies the items into the agent. Nothing is hidden or renamed, so two items with the same name are an error.
+- Parameters are constants. An argument is given by name, and can be left out if the parameter has a default. A default can use the parameters before it.
+- A parameter of type `name` stands for a word. With `other = human`, `distance(self, other)` becomes `distance(self, human)`.
+- A part cannot contain `state`, `intent`, `tick`, `confidence`, `symbol` or `use`.
+- A part is checked when an agent uses it.
+
+Parts whose name starts with `std.` come with the compiler. They are listed in [the standard library](standard-library.md), and [RFC 0003](../rfcs/0003-parts-and-the-standard-library.md) explains the design.
 
 ## One tick
 

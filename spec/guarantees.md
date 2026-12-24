@@ -18,9 +18,9 @@ The runtime compares every reading with what the assumptions allow. If a reading
 
 ## What you have to trust
 
-- **Your declarations.** A `drift` that is too small, or an effect that the robot does not have, makes the proof meaningless. Invariants say only what you wrote.
+- **Your declarations.** A `drift` that is too small, or an effect that the robot does not have, makes the proof meaningless. Invariants say only what you wrote. Parts of the standard library declare things too, such as how fast someone can come closer, and you choose those numbers.
 - **The kernel** (`compiler/src/proof/kernel.rs`) and the exact arithmetic below it. The prover is not trusted, since the kernel checks its output.
-- **The step from program to proof** (`compiler/src/proof/mod.rs`), the parser and the type checker. If these misread a program, the wrong statement is proved. Tests compare them with simulated runs of random programs in a worst-case world, which is evidence and not a proof.
+- **The step from program to proof** (`compiler/src/proof/mod.rs`), the parser, the copying of parts (`compiler/src/parts.rs`) and the type checker. If these misread a program, the wrong statement is proved. Tests compare them with simulated runs of random programs in a worst-case world, which is evidence and not a proof.
 - **The runtime** that picks and carries out actions, and the Rust compiler that builds all of this.
 
 The intuition layer is not trusted. It can return nonsense, crash or hang. An engine in a separate process that takes too long is stopped.

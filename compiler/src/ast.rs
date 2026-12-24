@@ -3,6 +3,7 @@
 use crate::diag::Span;
 use crate::rational::Rat;
 use crate::units::Dim;
+use std::fmt;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Name {
@@ -28,6 +29,21 @@ impl Expr {
     }
 }
 
+impl fmt::Display for Expr {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let group = |e: &Expr, needed: bool| if needed { format!("({e})") } else { e.to_string() };
+        let is_sum = |e: &Expr| matches!(e, Expr::Bin(_, '+' | '-', _));
+        let is_bin = |e: &Expr| matches!(e, Expr::Bin(..));
+        match self {
+            Expr::Number(v, d, _) => f.write_str(&d.show(*v)),
+            Expr::Ref(n) => f.write_str(&n.text),
+            Expr::Neg(e, _) => write!(f, "-{}", group(e, is_bin(e))),
+            Expr::Bin(a, op @ ('+' | '-'), b) => write!(f, "{a} {op} {}", group(b, is_sum(b))),
+            Expr::Bin(a, op, b) => write!(f, "{} {op} {}", group(a, is_sum(a)), group(b, is_bin(b))),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RelOp {
     Ge,
@@ -42,11 +58,26 @@ pub struct Compare {
     pub left: Expr,
     pub op: RelOp,
     pub right: Expr,
+    /// How to show it, if that is not what the file says at this place.
+    pub text: Option<String>,
 }
 
 impl Compare {
     pub fn span(&self) -> Span {
         self.left.span().to(self.right.span())
+    }
+}
+
+impl fmt::Display for Compare {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let op = match self.op {
+            RelOp::Ge => ">=",
+            RelOp::Gt => ">",
+            RelOp::Le => "<=",
+            RelOp::Lt => "<",
+            RelOp::Eq => "==",
+        };
+        write!(f, "{} {op} {}", self.left, self.right)
     }
 }
 
@@ -113,6 +144,10 @@ pub enum Item {
     Sense { name: Name, ty: Name, range: Range, drift: Option<Expr> },
     Var { name: Name, ty: Name, range: Option<Range>, init: Expr },
     Start(Vec<Compare>),
+    /// Also required by every action that does not change what it is about.
+    Guard(Vec<Compare>),
+    /// Copies a part into the agent.
+    Use { path: Name, args: Vec<(Name, Expr)> },
     Action { reflex: bool, name: Name, params: Vec<Param>, intent: Option<Name>, requires: Vec<Compare>, effects: Vec<Effect> },
     Fallback(Name),
     Perceive { name: Name, rules: Vec<When> },
@@ -129,6 +164,23 @@ pub struct Agent {
     pub close: Span,
 }
 
+/// Items that several agents can use, with parameters.
+#[derive(Clone, Debug)]
+pub struct Part {
+    pub name: Name,
+    pub params: Vec<PartParam>,
+    pub items: Vec<(Item, Span)>,
+    pub span: Span,
+}
+
+#[derive(Clone, Debug)]
+pub struct PartParam {
+    pub name: Name,
+    /// A quantity type, or `name`.
+    pub ty: Name,
+    pub default: Option<Expr>,
+}
+
 #[derive(Clone, Debug)]
 pub struct Const {
     pub name: Name,
@@ -139,5 +191,6 @@ pub struct Const {
 #[derive(Clone, Debug, Default)]
 pub struct File {
     pub consts: Vec<Const>,
+    pub parts: Vec<Part>,
     pub agents: Vec<Agent>,
 }

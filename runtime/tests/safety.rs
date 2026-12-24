@@ -6,6 +6,7 @@ use muni_runtime::{Disturbance, Executor, ReferenceLayer, SimWorld, StartError};
 
 const OBSERVER: &str = include_str!("../../examples/observer.muni");
 const GRIPPER: &str = include_str!("../../examples/gripper.muni");
+const COMPANION: &str = include_str!("../../examples/companion.muni");
 
 /// Answers with whatever is most likely to cause trouble.
 struct Hostile(u64);
@@ -59,7 +60,7 @@ fn assert_safe(records: &[TickRecord], src: &str) {
 
 #[test]
 fn a_hostile_intuition_layer_cannot_break_the_invariants() {
-    for src in [OBSERVER, GRIPPER] {
+    for src in [OBSERVER, GRIPPER, COMPANION] {
         let report = check(src);
         for seed in 0..30 {
             for d in [Disturbance::Random, Disturbance::Worst, Disturbance::None] {
@@ -206,4 +207,15 @@ fn runs_are_repeatable() {
     let go = |seed| run(&report, Disturbance::Random, seed, 50, &mut ReferenceLayer);
     assert_eq!(go(3), go(3));
     assert_ne!(go(3), go(4));
+}
+
+#[test]
+fn several_fallbacks_run_together() {
+    let report = check(COMPANION);
+    for r in run(&report, Disturbance::Worst, 1, 50, &mut Always("risk.uncertain")) {
+        assert!(r.fallback || r.action == "step_back" || r.action == "slow_down", "{r:?}");
+        if r.fallback {
+            assert_eq!(r.action, "step_back and slow_down");
+        }
+    }
 }

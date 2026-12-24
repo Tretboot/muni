@@ -1,0 +1,25 @@
+// Noticing how someone feels.
+
+// Reads someone's stress and gives them room. Use it with `std.space.keep_distance`,
+// and place it before `std.space.approach`, so that it is considered first.
+part notice_stress(
+  other: name,
+  // How much the reading can change in one tick.
+  change: ratio = 10%,
+  relaxed: ratio = 30%
+) {
+  sense other.stress: ratio in 0..1 drift change
+
+  perceive feelings {
+    when other.stress is sensed with "strong alarm" {
+      intend firmly.give_space()
+    }
+    when other.stress is sensed with "slight hesitation" {
+      intend gently.give_space()
+    }
+  }
+
+  goal at_ease {
+    prefer other.stress <= relaxed
+  }
+}

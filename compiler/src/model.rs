@@ -4,6 +4,7 @@ use crate::ast::{self, EffectOp, Item, Name, RelOp, Trigger};
 use crate::diag::{closest, Diagnostic, Span};
 use crate::intent::{Domain, IntentState, Manner};
 use crate::linear::{Atom, Lin, Rel, Var};
+use crate::parts;
 use crate::rational::Rat;
 use crate::units::{self, Dim, RATIO};
 use std::collections::{BTreeMap, HashSet};
@@ -143,6 +144,11 @@ pub fn resolve(src: &str, file: &ast::File) -> Result<Program, Vec<Diagnostic>> 
             errors.push(e);
         }
     }
+    for (i, p) in file.parts.iter().enumerate() {
+        if file.parts[..i].iter().any(|q| q.name.text == p.name.text) {
+            errors.push(duplicate(&p.name));
+        }
+    }
     let mut agents: Vec<Agent> = vec![];
     for a in &file.agents {
         if agents.iter().any(|b| b.name == a.name.text) {
@@ -150,10 +156,13 @@ pub fn resolve(src: &str, file: &ast::File) -> Result<Program, Vec<Diagnostic>> 
         }
         // `tick` belongs to one agent, so each starts from the file's constants.
         let mut local = Cx { src, consts: cx.consts.clone(), quantities: vec![], params: vec![] };
-        match local.agent(a, &mut errors) {
+        let mut found = vec![];
+        match local.agent(a, &file.parts, &mut found) {
             Ok(agent) => agents.push(agent),
-            Err(e) => errors.push(e),
+            Err(e) => found.push(e),
         }
+        parts::say_where(&mut found, a, &file.parts);
+        errors.append(&mut found);
     }
     if errors.is_empty() {
         Ok(Program { agents })
@@ -210,6 +219,7 @@ impl Cx<'_> {
             .chain(self.consts.keys().map(String::as_str));
         let d = Diagnostic::error(n.span, format!("unknown name `{}`", n.text));
         match closest(&n.text, names) {
+            _ if n.text == "tick" => d.help("say how long a tick is, as in `tick: 100ms`"),
             Some(c) => d.help(format!("did you mean `{c}`?")),
             None => d.help("declare it with `sense`, `var` or `const` first"),
         }
@@ -304,15 +314,17 @@ impl Cx<'_> {
             RelOp::Eq => (&l, &r, Rel::Eq),
         };
         let expr = a.lin.sub(&b.lin).ok_or_else(|| overflow(span))?;
-        Ok(Condition { atom: Atom::new(expr, rel), text: self.src[span.start..span.end].to_string(), span })
+        let text = c.text.clone().unwrap_or_else(|| self.src[span.start..span.end].to_string());
+        Ok(Condition { atom: Atom::new(expr, rel), text, span })
     }
     fn conditions(&self, cs: &[ast::Compare]) -> R<Vec<Condition>> {
         cs.iter().map(|c| self.condition(c)).collect()
     }
 
-    fn agent(&mut self, a: &ast::Agent, errors: &mut Vec<Diagnostic>) -> R<Agent> {
+    fn agent(&mut self, a: &ast::Agent, parts: &[ast::Part], errors: &mut Vec<Diagnostic>) -> R<Agent> {
         // Settings and quantities first, so that items can appear in any order.
-        let (mut state, mut intent, mut confidence, mut fallback) = (None, None, None, None);
+        let (mut state, mut intent, mut confidence) = (None, None, None);
+        let mut fallbacks: Vec<&Name> = vec![];
         for (item, _) in &a.items {
             if let Item::Tick(e) = item {
                 let v = self.constant_of(e, units::type_named("time").unwrap_or(RATIO))?;
@@ -324,7 +336,8 @@ impl Cx<'_> {
                 }
             }
         }
-        for (item, span) in &a.items {
+        let items = parts::expand(a, parts, |e| self.constant(e))?;
+        for (item, span) in &items {
             let twice = |set: bool, what: &str| {
                 if set { Err(Diagnostic::error(*span, format!("`{what}` is defined twice"))) } else { Ok(()) }
             };
@@ -346,8 +359,10 @@ impl Cx<'_> {
                     confidence = Some(v);
                 }
                 Item::Fallback(n) => {
-                    twice(fallback.is_some(), "fallback")?;
-                    fallback = Some(n);
+                    if fallbacks.iter().any(|f| f.text == n.text) {
+                        return Err(duplicate(n));
+                    }
+                    fallbacks.push(n);
                 }
                 Item::Sense { name, ty, range, drift } => {
                     let dim = self.ty(ty)?;
@@ -380,7 +395,7 @@ impl Cx<'_> {
         let intent = intent.ok_or_else(|| missing("intent", "add for example `intent: aligned.careful`"))?;
 
         let mut actions: Vec<Action> = vec![];
-        for (item, span) in &a.items {
+        for (item, span) in &items {
             if let Item::Action { reflex, name, params, intent: own, requires, effects } = item {
                 if actions.iter().any(|x| x.name == name.text) {
                     errors.push(duplicate(name));
@@ -398,15 +413,14 @@ impl Cx<'_> {
             return Err(errors.remove(0));
         }
 
-        let fallback = fallback.ok_or_else(|| {
-            missing("fallback", "name a reflex that is safe in every allowed situation, as in `fallback retreat`")
-        })?;
-        let fallback_index = find_action(&actions, fallback)?;
-        let f = &actions[fallback_index];
-        if !f.is_reflex() || !f.requires.is_empty() {
-            return Err(Diagnostic::error(fallback.span, format!("`{}` cannot be the fallback", f.name))
-                .help("the fallback runs when nothing else is allowed, so it must be a `reflex` without `requires`"));
+        if fallbacks.is_empty() {
+            return Err(missing(
+                "fallback",
+                "name a reflex that is safe in every allowed situation, as in `fallback retreat`",
+            ));
         }
+        let fallback_index = self.join_fallbacks(&fallbacks, &mut actions)?;
+        self.add_guards(&items, fallback_index, &mut actions)?;
 
         let mut out = Agent {
             name: a.name.text.clone(),
@@ -424,13 +438,62 @@ impl Cx<'_> {
             close: a.close,
         };
         let mut names = HashSet::new();
-        for (item, _) in &a.items {
+        for (item, _) in &items {
             if let Err(e) = self.late_item(item, &mut out, &mut names) {
                 errors.push(e);
             }
         }
         out.quantities = std::mem::take(&mut self.quantities);
         Ok(out)
+    }
+
+    /// Finds the fallback. Several of them run together, as one more reflex that
+    /// no rule can name, so that every part can bring its own.
+    fn join_fallbacks(&self, names: &[&Name], actions: &mut Vec<Action>) -> R<usize> {
+        let mut joined: Option<Action> = None;
+        for n in names {
+            let i = find_action(actions, n)?;
+            let f = &actions[i];
+            if !f.is_reflex() || !f.requires.is_empty() {
+                return Err(Diagnostic::error(n.span, format!("`{}` cannot be the fallback", f.name))
+                    .help("the fallback runs when nothing else is allowed, so it must be a `reflex` without `requires`"));
+            }
+            if names.len() == 1 {
+                return Ok(i);
+            }
+            let Some(j) = &mut joined else {
+                joined = Some(f.clone());
+                continue;
+            };
+            if let Some(e) = f.effects.iter().find(|e| j.effects.iter().any(|o| o.target == e.target)) {
+                let what = &self.quantities[e.target].name;
+                return Err(Diagnostic::error(n.span, format!("the fallbacks `{}` and `{}` both change `{what}`", j.name, f.name))
+                    .help("they run together, so write one reflex that does the right thing for both"));
+            }
+            j.name = format!("{} and {}", j.name, f.name);
+            j.effects.extend(f.effects.iter().cloned());
+        }
+        actions.extend(joined);
+        Ok(actions.len() - 1)
+    }
+
+    /// Adds each guard to the actions that leave alone what it is about.
+    fn add_guards(&self, items: &[(Item, Span)], fallback: usize, actions: &mut [Action]) -> R<()> {
+        for (item, _) in items {
+            let Item::Guard(conditions) = item else { continue };
+            for c in self.conditions(conditions)? {
+                let about = |i: usize| c.atom.expr.terms.contains_key(&Var::Now(i));
+                if c.atom.expr.is_constant() {
+                    return Err(Diagnostic::error(c.span, "a guard must be about something that can change"));
+                }
+                for (i, a) in actions.iter_mut().enumerate() {
+                    if i != fallback && !a.effects.iter().any(|e| about(e.target)) {
+                        a.requires.push(c.clone());
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 
     fn late_item(&self, item: &Item, out: &mut Agent, names: &mut HashSet<String>) -> R<()> {
