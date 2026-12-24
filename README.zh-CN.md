@@ -45,11 +45,15 @@
 
 ## 试一试
 
-需要 [Rust](https://rustup.rs) 1.82 或更高版本。
+**[打开在线演练场](https://muniworld.github.io/muni/)**，直接在浏览器中试用。无需安装，你写的内容不会发送到任何地方。
+
+要在自己的电脑上使用，请在 Linux 或 macOS 上运行：
 
 ```bash
-cargo install --git https://github.com/muniworld/muni-cli
+curl -fsSL https://raw.githubusercontent.com/muniworld/muni-cli/main/install.sh | sh
 ```
+
+在 Windows 上使用，或用 Rust 自行构建，请看 [muni-cli](https://github.com/muniworld/muni-cli#install)（英文）。
 
 ```bash
 muni new greeter.muni

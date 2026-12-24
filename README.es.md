@@ -45,11 +45,15 @@ Una aldea no tiene puente, solo cuarenta y dos piedras para cruzar el río. Sori
 
 ## Pruébalo
 
-Necesitas [Rust](https://rustup.rs) 1.82 o posterior.
+**[Abre el playground](https://muniworld.github.io/muni/)** y cambia un programa en tu navegador. No hay nada que instalar, y lo que escribes no se envía a ninguna parte.
+
+Para usarlo en tu ordenador, instala `muni` en Linux o macOS:
 
 ```bash
-cargo install --git https://github.com/muniworld/muni-cli
+curl -fsSL https://raw.githubusercontent.com/muniworld/muni-cli/main/install.sh | sh
 ```
+
+Para Windows, o para compilarlo con Rust, mira [muni-cli](https://github.com/muniworld/muni-cli#install) (en inglés).
 
 ```bash
 muni new greeter.muni

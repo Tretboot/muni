@@ -47,11 +47,15 @@ Muni에서는 그러지 않아도 됩니다. 에이전트가 무엇을 느끼고
 
 ## 시작하기
 
-[Rust](https://rustup.rs) 1.82 이상이 필요합니다. `muni` 명령은 [muni-cli](https://github.com/muniworld/muni-cli)에 있습니다.
+**[플레이그라운드를 열어](https://muniworld.github.io/muni/)** 브라우저에서 프로그램을 바꿔 보세요. 설치할 것이 없고, 쓴 내용은 어디로도 보내지 않습니다.
+
+내 컴퓨터에서 쓰려면 Linux나 macOS에서 `muni` 명령을 설치하세요.
 
 ```bash
-cargo install --git https://github.com/muniworld/muni-cli
+curl -fsSL https://raw.githubusercontent.com/muniworld/muni-cli/main/install.sh | sh
 ```
+
+Windows에서 쓰거나 Rust로 직접 빌드하려면 [muni-cli](https://github.com/muniworld/muni-cli/blob/main/README.ko.md#설치)를 보세요.
 
 ```bash
 muni new greeter.muni
@@ -64,8 +68,6 @@ muni run greeter.muni --world worst
 예제는 [`examples/observer.muni`](examples/observer.muni)에서, 문법은 [언어 설명서](spec/language.md)에서 볼 수 있습니다.
 
 `--world worst`는 사람이 언제나 가장 곤란한 쪽으로 움직이는 세계입니다. 파일에서 `1.3m`를 `1.2m`로 바꾸고 다시 실행해 보세요. Muni가 실행을 거절하고, 언제 잘못되는지 보여 줍니다.
-
-브라우저가 편하다면 [플레이그라운드](playground/)를 쓰세요. 네트워크 없이도 돌아가는 파일 하나입니다.
 
 ## 무엇을 만들 수 있나요
 
@@ -114,7 +116,7 @@ Muni는 연구용 시제품입니다. 외부 감사를 받지 않았으므로 �
 
 ## 로드맵
 
-Muni는 로봇만이 아니라 현실에서 움직이는 모든 시스템을 위한 언어입니다. [버전 1](roadmap/v1.ko.md)에서 핵심을 완성합니다. 더 다양한 물리량, 물리 시뮬레이션, 여러 에이전트의 안전, 플레이그라운드는 끝났습니다. 바이너리가 담긴 첫 릴리스와, 많은 사람의 응답에서 나온 값이 남았습니다.
+Muni는 로봇만이 아니라 현실에서 움직이는 모든 시스템을 위한 언어입니다. [버전 1](roadmap/v1.ko.md)에서 핵심을 완성합니다. 더 다양한 물리량, 물리 시뮬레이션, 여러 에이전트의 안전, 플레이그라운드, 바로 쓰는 설치 파일은 끝났습니다. 많은 사람의 응답에서 나온 값이 남았습니다.
 
 ## 함께해 주세요
 
