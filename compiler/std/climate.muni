@@ -1,0 +1,44 @@
+// The air in a room.
+
+// Keeps a room between `coldest` and `warmest`. The fallback heats or cools toward
+// the middle, by the share `effort` of what is missing. If the room loses more heat
+// than that can make up for, the program is rejected.
+part keep_warm(
+  room: name,
+  coldest: temperature = 17degC,
+  warmest: temperature = 26degC,
+  // How far the temperature can move by itself in one tick.
+  change: temperature = 0.3degC,
+  effort: ratio = 10%
+) {
+  sense room.temperature: temperature in -30degC..60degC drift change
+
+  start when room.temperature >= coldest and room.temperature <= warmest
+
+  guard room.temperature >= coldest + change and room.temperature <= warmest - change
+
+  reflex settle: reflex.ease {
+    room.temperature += effort * ((coldest + warmest) / 2 - room.temperature)
+  }
+
+  action warm(by: temperature in 0degC..1degC): aligned.gentle
+    requires room.temperature >= coldest + change and room.temperature + by <= warmest - change
+  {
+    room.temperature += by
+  }
+
+  action cool(by: temperature in 0degC..1degC): aligned.gentle
+    requires room.temperature - by >= coldest + change and room.temperature <= warmest - change
+  {
+    room.temperature -= by
+  }
+
+  action leave_as_is: aligned.careful {}
+
+  fallback settle
+
+  invariant livable {
+    assert room.temperature >= coldest
+    assert room.temperature <= warmest
+  }
+}

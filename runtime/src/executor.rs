@@ -305,7 +305,7 @@ fn holds(c: &Condition, values: &[Rat], args: &[Rat]) -> bool {
     })
 }
 
-fn within(v: Rat, (lo, hi): (Rat, Rat)) -> bool {
+pub(crate) fn within(v: Rat, (lo, hi): (Rat, Rat)) -> bool {
     v.checked_cmp(lo).is_some_and(|o| o.is_ge()) && v.checked_cmp(hi).is_some_and(|o| o.is_le())
 }
 

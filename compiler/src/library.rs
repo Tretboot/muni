@@ -12,6 +12,9 @@ pub const MODULES: &[(&str, &str)] = &[
     ("people", include_str!("../std/people.muni")),
     ("motion", include_str!("../std/motion.muni")),
     ("touch", include_str!("../std/touch.muni")),
+    ("climate", include_str!("../std/climate.muni")),
+    ("energy", include_str!("../std/energy.muni")),
+    ("water", include_str!("../std/water.muni")),
     ("signal", include_str!("../std/signal.muni")),
 ];
 

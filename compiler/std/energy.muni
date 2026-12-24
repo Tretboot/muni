@@ -1,0 +1,38 @@
+// Storing and using electricity.
+
+// Never lets a battery fall below `reserve`, so that there is something left for a
+// power cut. The fallback charges it a little.
+part keep_charge(
+  battery: name,
+  capacity: energy = 10kWh,
+  reserve: energy = 2kWh,
+  // Use and losses in one tick that nobody can refuse.
+  change: energy = 0.05kWh,
+  most: energy = 0.5kWh
+) {
+  sense battery.charge: energy in 0kWh..capacity drift change
+
+  start when battery.charge >= reserve
+
+  guard battery.charge >= reserve + change
+
+  reflex top_up: reflex.ease {
+    battery.charge += 2 * change
+  }
+
+  action spend(amount: energy in 0kWh..most): aligned.focused
+    requires battery.charge - amount >= reserve + change
+  {
+    battery.charge -= amount
+  }
+
+  action save(amount: energy in change..most): aligned.careful {
+    battery.charge += amount
+  }
+
+  fallback top_up
+
+  invariant prepared {
+    assert battery.charge >= reserve
+  }
+}
