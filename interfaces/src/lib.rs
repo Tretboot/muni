@@ -89,6 +89,17 @@ pub struct TickRecord {
     pub goal_gap: f64,
 }
 
+/// One tick of a team. Its members acted at the same time.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct TeamRecord {
+    pub tick: u64,
+    pub team: String,
+    pub members: BTreeMap<String, TickRecord>,
+    /// Whether the invariants of the team were true. Those of its members are in
+    /// their own records.
+    pub invariants_hold: bool,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CueRecord {
     pub signal: String,

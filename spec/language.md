@@ -4,7 +4,7 @@ This describes what the compiler accepts today. It can change while Muni is expe
 
 ## A file
 
-A file contains constants, [parts](#parts) and agents. Comments start with `//`. Line breaks have no meaning.
+A file contains constants, [parts](#parts), agents and [teams](#teams). Comments start with `//`. Line breaks have no meaning.
 
 ```muni
 const SAFE_DISTANCE = 0.8m
@@ -184,6 +184,36 @@ agent Helper {
 - A part is checked when an agent uses it.
 
 Parts whose name starts with `std.` come with the compiler. They are listed in [the standard library](standard-library.md), and [RFC 0003](../rfcs/0003-parts-and-the-standard-library.md) explains the design.
+
+## Teams
+
+Agents that act at the same time can break a rule together that each of them keeps alone. A `team` proves invariants over all of its members. This is a shortened version of [`examples/garage.muni`](../examples/garage.muni):
+
+```muni
+team Garage {
+  agent left: Charger
+  agent right: Charger
+
+  link right.neighbor.draw = left.draw
+  link left.neighbor.draw = right.draw
+
+  invariant fuse {
+    assert left.draw + right.draw <= 24A
+  }
+}
+```
+
+- `agent left: Charger` gives a member its name in the team. Several members can be the same agent. All of them need the same `tick`.
+- `link` says that quantities of different members are the same thing. A `var` can be linked with what others `sense`: they see the value it had at the beginning of the tick. Its range must lie within theirs.
+- Members that all `sense` a thing can link it too, as in `link left.gap = right.gap drift 0.1m`. Their effects on it add up, and `drift` is how far it moves without any of them.
+- One `link` can join more than two, as in `link a.gap = b.gap = c.gap drift 0m`.
+- A team can also have `start when` conditions.
+
+Quantities that are not linked are treated as unrelated. If two members sense the same person and you do not say so, the proof is still correct for each of them, but it cannot use that they see the same thing.
+
+Two things are proved. The invariants of the team hold after every combination of actions that its members can pick in the same tick. And whatever one member assumes with `drift` about a linked quantity is true of what the others do to it.
+
+Every combination is checked, so a proof gets slower with each member that can change what an invariant is about. Beyond 5000 combinations the compiler refuses.
 
 ## Intent states
 

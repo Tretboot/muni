@@ -25,6 +25,7 @@ Then it asks one question at a time, and the answer repeats its `id`:
 | Field | Meaning |
 | :--- | :--- |
 | `level` | The sensed value, scaled so that its declared range is 0 to 1 |
+| `signal` | The name of the sensed quantity. In a team the member comes first, as in `left.human.stress` |
 | `cue` | The phrase from the program, in any language |
 | `state`, `intent` | What the agent declares about itself |
 | `degree` | How well the signal matches the cue, from 0 to 1 |

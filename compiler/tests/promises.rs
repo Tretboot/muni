@@ -45,6 +45,10 @@ fn the_agents_in_the_manual_are_proved() {
     for text in [LANGUAGE, LIBRARY, rfc, include_str!("../../README.md")] {
         for block in text.split("```muni\n").skip(1).filter_map(|b| b.split("```").next()) {
             if block.contains("agent ") {
+                // The team in the manual uses the agent of an example.
+                let garage = include_str!("../../examples/garage.muni");
+                let charger = garage.split("\nteam ").next().unwrap_or_default();
+                let block = &if block.starts_with("team ") { format!("{charger}\n{block}") } else { block.to_string() };
                 let r = muni_compiler::check(block);
                 let why: String = r.diagnostics.iter().map(|d| d.render("manual", block)).collect();
                 assert!(r.is_proved(), "{why}");
@@ -52,7 +56,7 @@ fn the_agents_in_the_manual_are_proved() {
             }
         }
     }
-    assert!(found >= 4, "only {found} agents were found");
+    assert!(found >= 5, "only {found} agents were found");
 }
 
 #[test]

@@ -105,6 +105,8 @@ muni run greeter.muni --world worst
 
 **Common behavior is ready to use.** `use std.space.keep_distance(other = human)` adds a proven way of keeping a distance. The [standard library](spec/standard-library.md) is copied into your agent and proved together with it, so you do not have to trust it.
 
+**Agents can share a rule.** Two chargers that each behave well can still blow a fuse together. A [`team`](spec/language.md#teams) proves what holds when all of its members act at the same time, whatever each of them chooses.
+
 **Assumptions can be tested.** A simulator in any language can be [the world of an agent](spec/world-protocol.md). When its physics do not match what you declared, the run says which assumption was broken.
 
 **The vocabulary can grow.** A `symbol` is a pattern that worked often enough to be written down as a plain rule. It goes through the same checks as everything else, so learning cannot weaken a proof.

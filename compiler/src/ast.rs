@@ -188,9 +188,29 @@ pub struct Const {
     pub value: Expr,
 }
 
+/// Several agents that act at the same time.
+#[derive(Clone, Debug)]
+pub struct Team {
+    pub name: Name,
+    /// The name of each member, and of its agent.
+    pub members: Vec<(Name, Name)>,
+    pub links: Vec<Link>,
+    pub start: Vec<Compare>,
+    pub invariants: Vec<(Name, Vec<Assert>)>,
+}
+
+/// `link left.gap = right.gap drift 0.1m`
+#[derive(Clone, Debug)]
+pub struct Link {
+    pub ends: Vec<Name>,
+    pub drift: Option<Expr>,
+    pub span: Span,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct File {
     pub consts: Vec<Const>,
     pub parts: Vec<Part>,
     pub agents: Vec<Agent>,
+    pub teams: Vec<Team>,
 }

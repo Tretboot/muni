@@ -1,0 +1,110 @@
+//! Invariants over several agents that act at the same time.
+
+use muni_compiler::check;
+
+const GARAGE: &str = include_str!("../../examples/garage.muni");
+
+/// Two carts in a corridor that come closer or move apart, each on its own.
+fn corridor(assumed: &str, margin: &str, link: &str) -> String {
+    format!(
+        r#"agent Cart {{
+  state: observed.seeing
+  intent: aligned.careful
+  sense gap: length in 0m..10m drift {assumed}
+  start when gap >= 2m
+  reflex back {{ gap += 0.1m }}
+  action near(by: length in 0m..0.3m) requires gap >= {margin} {{ gap -= by }}
+  fallback back
+}}
+team Corridor {{
+  agent left: Cart
+  agent right: Cart
+  {link}
+  invariant apart {{ assert left.gap >= 1m }}
+}}"#
+    )
+}
+
+const LINK: &str = "link left.gap = right.gap drift 0.1m";
+
+fn errors(source: &str) -> String {
+    check(source).diagnostics.iter().map(|d| d.render("test", source)).collect()
+}
+
+#[test]
+fn members_that_leave_room_for_each_other_are_proved() {
+    let report = check(GARAGE);
+    assert!(report.is_proved(), "{}", errors(GARAGE));
+    // Six actions each way: 5 of the left with 5 of the right, and the start.
+    let fuse = report.proofs.iter().filter(|p| p.claim.contains("left.draw + right.draw <= 24A")).count();
+    assert_eq!(fuse, 1 + 4 * 4);
+
+    let good = corridor("0.4m", "1.7m", LINK);
+    assert!(check(&good).is_proved(), "{}", errors(&good));
+}
+
+#[test]
+fn acting_at_the_same_time_is_considered() {
+    // There is room for one of them, but not for both.
+    let e = errors(&GARAGE.replace("neighbor.draw <= 20A and draw + by", "neighbor.draw <= 22A and draw + by"));
+    assert!(e.contains("cannot prove that `left.draw + right.draw <= 24A` holds after `left.speed_up + right.speed_up`"), "{e}");
+    assert!(e.contains("act in the same tick") && e.contains("left.by = "), "{e}");
+    let e = errors(&corridor("0.4m", "1.6m", LINK));
+    assert!(e.contains("holds after `left.near + right.near`"), "{e}");
+}
+
+#[test]
+fn what_a_member_assumes_about_the_others_is_proved() {
+    // The other cart moves by 0.3m and the floor by 0.1m, which is more than 0.3m.
+    let e = errors(&corridor("0.3m", "1.7m", LINK));
+    assert!(e.contains("cannot prove that `left.gap falls by at most 0.3m` holds after `right.near`"), "{e}");
+    assert!(e.contains("give `gap` a larger `drift` in `Cart`"), "{e}");
+    // The same for a value that one of them owns.
+    let e = errors(&GARAGE.replace("sense neighbor.draw: current in 0A..16A", "sense neighbor.draw: current in 0A..16A drift 2A"));
+    assert!(e.contains("`left.draw falls by at most 2A` holds after `left.pause`"), "{e}");
+}
+
+#[test]
+fn mistakes_are_explained() {
+    for (change, wanted) in [
+        (("agent left: Charger", "agent left: Chrger"), "did you mean `Charger`?"),
+        (("agent left: Charger", "agent right: Charger"), "`right` is defined twice"),
+        (("= right.draw", "= rigt.draw"), "did you mean `right`?"),
+        (("= right.draw", "= right.drw"), "did you mean `right.draw`?"),
+        (("= right.draw", "= right"), "write the member first"),
+        (("= right.draw", "= right.draw drift 1A"), "so it has no `drift`"),
+        (("= right.draw", "= right.driver.hurry"), "expected current"),
+        (("link left.neighbor.draw =", "link left.draw ="), "linked twice"),
+        (("<= 24A", "<= 24kg"), "expected current"),
+        (("var draw: current in 0A..16A", "var draw: current in 0A..17A"), "can leave the range of"),
+        (("left.draw + right.draw <= 24A", "left.draw + rght.draw <= 24A"), "did you mean `right.draw`?"),
+        (("team Garage", "team Charger"), "`Charger` is defined twice"),
+    ] {
+        let source = GARAGE.replacen(change.0, change.1, 1);
+        assert_ne!(source, GARAGE, "{change:?}");
+        let e = errors(&source);
+        assert!(e.contains(wanted), "{change:?}: {e}");
+    }
+    for (link, wanted) in [
+        ("link left.gap = right.gap", "how far can this move by itself"),
+        ("link left.gap = right.gap drift 0m - 1m", "cannot be negative"),
+        ("link left.gap = left.gap drift 0m", "is linked to itself"),
+        ("", "unknown name"),
+    ] {
+        let e = errors(&corridor("0.4m", "1.7m", link).replace("assert left.gap >= 1m", if link.is_empty() { "assert gap >= 1m" } else { "assert left.gap >= 1m" }));
+        assert!(e.contains(wanted), "{link}: {e}");
+    }
+    let empty = "agent A { state: observed.seeing intent: aligned.careful reflex stop {} fallback stop } team T { }";
+    assert!(errors(empty).contains("a team needs members"));
+    let apart = GARAGE.replace("var draw: current in 0A..16A = 0A", "var draw: current in 0A..16A = 0A\n  start when neighbor.draw >= 1A");
+    assert!(errors(&apart).contains("this team can never start"), "{}", errors(&apart));
+}
+
+#[test]
+fn large_teams_are_refused_and_not_guessed() {
+    let members: String = (0..9).map(|i| format!("agent m{i}: Charger\n")).collect();
+    let sum: Vec<String> = (0..9).map(|i| format!("m{i}.draw")).collect();
+    let team = format!("team Garage {{ {members} invariant fuse {{ assert {} <= 150A }} }}", sum.join(" + "));
+    let source = format!("{}{team}", &GARAGE[..GARAGE.find("team Garage").unwrap()]);
+    assert!(errors(&source).contains("not proved: this proof is too large"), "{}", errors(&source));
+}
