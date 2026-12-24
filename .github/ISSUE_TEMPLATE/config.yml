@@ -3,3 +3,6 @@ contact_links:
   - name: How the language works
     url: https://github.com/softkid/muni/blob/main/spec/language.md
     about: The manual, with an example for every feature
+  - name: Report a vulnerability privately
+    url: https://github.com/softkid/muni/security
+    about: For problems that could harm someone who runs muni. A false proof is a normal bug report

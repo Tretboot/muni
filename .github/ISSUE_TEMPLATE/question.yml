@@ -1,0 +1,10 @@
+name: A question
+description: Something you would like to understand. No question is too small
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+      description: Write in any language. A program or a link helps, if you have one.
+    validations: { required: true }

@@ -179,9 +179,9 @@ Muni is young, so one person can still shape it. You do not need to know formal 
 - **Break it.** Find a program that is proved and still breaks its rule. That is the most valuable report we can get.
 - **Bring a system you know**, such as a greenhouse, an elevator or an infusion pump, as an [example](https://github.com/softkid/muni/issues/new?template=example.yml).
 - **Connect something**: a model, a simulator, an editor.
-- **Translate** a README, or tell us how a cue such as "subtle hesitation" sounds in your language.
+- **Translate** a README, or tell us how a cue such as "subtle hesitation" sounds in your language. [Offer a translation](https://github.com/softkid/muni/issues/new?template=translation.yml).
 
-[CONTRIBUTING](CONTRIBUTING.md) shows how to start in five minutes, and lists first tasks. If you like the idea, a star helps others to find it.
+[CONTRIBUTING](CONTRIBUTING.md) shows how to start in five minutes, and lists first tasks. Questions are welcome too: [SUPPORT](SUPPORT.md) says where to ask. If you like the idea, a star helps others to find it.
 
 ## Repository
 

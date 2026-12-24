@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Muni in your research, please cite it as below."
+type: software
+title: "Muni: a small language for AI that acts in the real world"
+abstract: >-
+  Muni is a programming language in which an intuition layer, such as a
+  language model, suggests what an agent should do, and a proof core shows
+  before the program runs that no suggestion can break the declared rules.
+authors:
+  - name: "The Muni contributors"
+repository-code: "https://github.com/softkid/muni"
+license: MIT
+version: "0.3.0"
+keywords:
+  - programming-language
+  - formal-verification
+  - ai-safety
+  - runtime-verification
+  - robotics
+  - embodied-ai
