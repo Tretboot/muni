@@ -47,8 +47,8 @@ fn the_agents_in_the_manual_are_proved() {
             if block.contains("agent ") {
                 // The team in the manual uses the agent of an example.
                 let garage = include_str!("../../examples/garage.muni");
-                let charger = garage.split("team ").next().unwrap_or_default();
-                let block = &if block.starts_with("team ") { format!("{charger}{block}") } else { block.to_string() };
+                let charger = garage.split("\nteam ").next().unwrap_or_default();
+                let block = &if block.starts_with("team ") { format!("{charger}\n{block}") } else { block.to_string() };
                 let r = muni_compiler::check(block);
                 let why: String = r.diagnostics.iter().map(|d| d.render("manual", block)).collect();
                 assert!(r.is_proved(), "{why}");
