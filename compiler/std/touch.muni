@@ -1,0 +1,15 @@
+// Holding things.
+
+// A grip that never presses harder than `strongest`. On its own, add
+// `fallback let_go`, but only if dropping the object is safe.
+part soft_hold(strongest: force = 5N) {
+  var grip.force: force in 0N..strongest = 0N
+
+  reflex let_go: reflex.release {
+    grip.force = 0N
+  }
+
+  action hold(amount: force in 0N..strongest): aligned.gentle {
+    grip.force = amount
+  }
+}

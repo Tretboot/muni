@@ -2,7 +2,33 @@ use muni_compiler::{check, Severity};
 
 const OBSERVER: &str = include_str!("../../examples/observer.muni");
 const GRIPPER: &str = include_str!("../../examples/gripper.muni");
+const COMPANION: &str = include_str!("../../examples/companion.muni");
 const REJECTED: &str = include_str!("../../examples/rejected.muni");
+
+/// Uses everything that parts can contain.
+const PARTS: &str = r#"
+const NEAR = 1m
+part keep(what: name, least: length = NEAR, step: length = 2 * least / 10) {
+  sense gap(self, what): length in 0m..5m drift 0.1m
+  start when gap(self, what) >= least
+  guard gap(self, what) >= least + 0.1m
+  reflex back { gap(self, what) += step }
+  action near(by: length in 0m..step) requires gap(self, what) >= least + (step + 0.1m) { gap(self, what) -= by }
+  action rest {}
+  fallback back
+  perceive space {
+    when gap(self, what) is sensed with "wide open" { intend gently.near() }
+    when gap(self, what) < 2m { intend near(step / 2) }
+  }
+  invariant safe { assert gap(self, what) >= least }
+  goal close { prefer gap(self, what) <= 2 * least }
+}
+agent A {
+  state: observed.seeing
+  intent: aligned.careful
+  use keep(what = human.hand)
+}
+"#;
 
 /// A small valid agent. Tests replace parts of it.
 const BASE: &str = r#"
@@ -37,7 +63,7 @@ fn rejects(from: &str, to: &str, expected: &str) {
 #[test]
 fn examples_behave_as_documented() {
     assert!(check(BASE).is_proved(), "{}", messages(BASE));
-    for src in [OBSERVER, GRIPPER] {
+    for src in [OBSERVER, GRIPPER, COMPANION] {
         assert!(check(src).is_proved(), "{}", messages(src));
         assert!(check(src).diagnostics.is_empty(), "{}", messages(src));
     }
@@ -124,7 +150,7 @@ fn damaged_input_never_panics() {
         (seed % n as u64) as usize
     };
     let extra: Vec<char> = "{}()\"..+-*/=<>é무0m9%\n ".chars().collect();
-    for src in [OBSERVER, GRIPPER, REJECTED] {
+    for src in [OBSERVER, GRIPPER, COMPANION, PARTS, REJECTED] {
         for _ in 0..400 {
             let mut chars: Vec<char> = src.chars().collect();
             for _ in 0..=next(4) {

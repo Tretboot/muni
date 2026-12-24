@@ -1,0 +1,64 @@
+// Keeping a distance, and coming closer.
+
+// Never lets anyone come nearer than `nearest`. Every other part and action that
+// does not move the agent waits until there is room for one more tick.
+part keep_distance(
+  other: name,
+  nearest: length = 0.8m,
+  // How fast the gap can change by itself: their speed, plus any movement of
+  // your own that no action describes.
+  closing_speed: speed = 1.5m/s,
+  reach: length = 5m,
+  stride: length = 0.4m
+) {
+  sense distance(self, other): length in 0m..reach drift closing_speed * tick
+
+  start when distance(self, other) >= nearest
+
+  guard distance(self, other) >= nearest + closing_speed * tick
+
+  reflex step_back: reflex.release {
+    distance(self, other) += 1.5 * closing_speed * tick
+  }
+
+  action give_space(by: length in closing_speed * tick..stride): aligned.gentle {
+    distance(self, other) += by
+  }
+
+  action stay: aligned.careful {}
+
+  fallback step_back
+
+  invariant distance_kept {
+    assert distance(self, other) >= nearest
+  }
+}
+
+// Comes closer until it is `comfortable`. Use it with `keep_distance`, and give
+// both the same `nearest` and `closing_speed`.
+part approach(
+  other: name,
+  nearest: length = 0.8m,
+  closing_speed: speed = 1.5m/s,
+  comfortable: length = 2m,
+  stride: length = 0.3m
+) {
+  action come_closer(by: length in 0m..stride): aligned.exploring
+    requires distance(self, other) >= nearest + closing_speed * tick + stride
+  {
+    distance(self, other) -= by
+  }
+
+  perceive company {
+    when distance(self, other) > comfortable {
+      intend calmly.come_closer()
+    }
+    when distance(self, other) <= comfortable {
+      intend stay
+    }
+  }
+
+  goal keep_company {
+    prefer distance(self, other) <= comfortable
+  }
+}

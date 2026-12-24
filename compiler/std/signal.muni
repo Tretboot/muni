@@ -1,0 +1,15 @@
+// Showing something to the people nearby.
+
+// A light that never gets brighter than `brightest`. On its own, add
+// `fallback dim`.
+part soft_light(brightest: ratio = 60%) {
+  var light.level: ratio in 0..brightest = 0
+
+  reflex dim: reflex.ease {
+    light.level = 0
+  }
+
+  action glow(level: ratio in 0..brightest): aligned.gentle {
+    light.level = level
+  }
+}

@@ -22,9 +22,11 @@ pub mod ast;
 pub mod diag;
 pub mod intent;
 pub mod lexer;
+pub mod library;
 pub mod linear;
 pub mod model;
 pub mod parser;
+pub mod parts;
 pub mod proof;
 pub mod rational;
 pub mod units;
@@ -56,12 +58,21 @@ impl Report {
 
 /// Parses, type checks and proves a program.
 pub fn check(src: &str) -> Report {
-    let resolved = parser::parse(src).map_err(|e| vec![e]).and_then(|f| model::resolve(src, &f));
-    match resolved {
+    let file = match parser::parse(src) {
+        Ok(f) => f,
+        Err(e) => return Report { program: None, proofs: vec![], diagnostics: vec![e] },
+    };
+    match model::resolve(src, &file) {
         Err(diagnostics) => Report { program: None, proofs: vec![], diagnostics },
         Ok(program) => {
             let mut diagnostics = vec![];
-            let proofs = program.agents.iter().flat_map(|a| proof::prove(a, &mut diagnostics)).collect();
+            let mut proofs = vec![];
+            // The program has the agents of the file, in the same order.
+            for (agent, source) in program.agents.iter().zip(&file.agents) {
+                let before = diagnostics.len();
+                proofs.extend(proof::prove(agent, &mut diagnostics));
+                parts::say_where(&mut diagnostics[before..], source, &file.parts);
+            }
             Report { program: Some(program), proofs, diagnostics }
         }
     }

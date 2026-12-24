@@ -103,6 +103,8 @@ muni run greeter.muni --world worst
 
 **Proofs are simple arithmetic.** The prover looks for numbers to multiply your assumptions by so that they add up to a contradiction. A [kernel of about 100 lines](compiler/src/proof/kernel.rs) redoes the multiplication and addition with exact fractions. Only the kernel decides what counts as proved.
 
+**Common behavior is ready to use.** `use std.space.keep_distance(other = human)` adds a proven way of keeping a distance. The [standard library](spec/standard-library.md) is copied into your agent and proved together with it, so you do not have to trust it.
+
 **The vocabulary can grow.** A `symbol` is a pattern that worked often enough to be written down as a plain rule. It goes through the same checks as everything else, so learning cannot weaken a proof.
 
 ## What is and is not guaranteed
@@ -115,8 +117,8 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 
 | Folder | Contents |
 | :--- | :--- |
-| [`spec/`](spec/language.md) | The language, its guarantees, and the engine protocol |
-| [`rfcs/`](rfcs/) | Design proposals |
+| [`spec/`](spec/language.md) | The language, its standard library, its guarantees, and the engine protocol |
+| [`rfcs/`](rfcs/) | Design decisions, and [how to propose one](rfcs/README.md) |
 | [`examples/`](examples/) | Programs to start from, including one that is wrong on purpose |
 | [`compiler/`](compiler/) | Parser, intent types and proof core, with no dependencies |
 | [`interfaces/`](interfaces/) | How to connect a robot, a simulator or your own intuition layer |
@@ -128,10 +130,13 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 - [x] Intent types, units, and a proof core for linear invariants
 - [x] Reference runtime and simulated world
 - [x] Symbols as part of the language ([RFC 0002](rfcs/0002-symbols.md))
+- [x] A standard library of sensing and motion primitives ([RFC 0003](rfcs/0003-parts-and-the-standard-library.md))
+- [ ] Rules for versions and compatibility ([RFC 0004](rfcs/0004-versions-and-compatibility.md))
 - [ ] Invariants over several agents
 - [ ] Nonlinear geometry, such as distances computed from positions
 - [ ] A bridge to a physics simulator
-- [ ] A standard library of sensing and motion primitives
+- [ ] A playground in the browser
+- [ ] Ready-made binaries of the `muni` command
 
 ## Contributing
 

@@ -1,0 +1,30 @@
+# RFCs
+
+An RFC records a decision about Muni and the reasons for it. The [`spec/`](../spec/) folder says what is true today, and the RFCs say why.
+
+| Number | Title | Status |
+| :--- | :--- | :--- |
+| [0001](0001-dual-layer-execution.md) | Dual-layer execution | accepted, implemented in version 0.1 |
+| [0002](0002-symbols.md) | Symbols | accepted, implemented in version 0.1 apart from learning |
+| [0003](0003-parts-and-the-standard-library.md) | Parts and the standard library | accepted, implemented in version 0.2 |
+| [0004](0004-versions-and-compatibility.md) | Versions and compatibility | proposed |
+
+## When to write one
+
+Write an RFC for a change that programs, engines or proofs depend on:
+
+- new syntax, or a new meaning for existing syntax,
+- anything that a proof assumes or the kernel accepts,
+- the list of intent states, or the engine protocol,
+- a new module of the standard library, or a changed promise of an existing part.
+
+Fixing a bug, improving a message, making something faster or adding an example does not need one.
+
+## How it works
+
+1. Copy the headings below into a file with the next free number, and open a pull request. The status is `proposed`.
+2. Discuss it there. An RFC that changes what a proof means has to say why proofs stay correct.
+3. It is merged as `accepted` or `rejected`. Rejected ideas are kept, so that the reasons are not lost.
+4. When it is implemented, the status names the version. A later RFC can replace it, and then the status names that one.
+
+Headings: Status, Problem, Proposal, Why this is safe, Alternatives, Open questions.

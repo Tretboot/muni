@@ -7,13 +7,15 @@ type R<T> = Result<T, Diagnostic>;
 
 const ITEMS: &[&str] = &[
     "state", "intent", "tick", "confidence", "sense", "var", "start", "action", "reflex",
-    "fallback", "perceive", "symbol", "invariant", "goal",
+    "fallback", "perceive", "symbol", "invariant", "goal", "guard", "use",
 ];
+/// Items that belong to an agent and not to a part of it.
+const AGENT_ONLY: &[&str] = &["state", "intent", "tick", "confidence", "symbol", "use"];
 /// Words that cannot be used as the first part of a name.
 const RESERVED: &[&str] = &[
     "agent", "const", "state", "intent", "confidence", "sense", "var", "start", "action", "reflex",
     "fallback", "perceive", "symbol", "invariant", "goal", "when", "intend", "assert", "prefer",
-    "requires", "and", "is", "in", "drift", "from",
+    "requires", "and", "is", "in", "drift", "from", "guard", "part", "use",
 ];
 /// Bounds recursion, so that hostile input cannot overflow the stack.
 const MAX_DEPTH: usize = 64;
@@ -33,10 +35,14 @@ pub fn parse(src: &str) -> R<File> {
         } else if p.at_word("agent") {
             p.bump();
             file.agents.push(p.agent()?);
+        } else if p.at_word("part") {
+            let start = p.bump().1;
+            let part = p.part(start)?;
+            file.parts.push(part);
         } else if *p.peek() == Tok::Eof {
             return Ok(file);
         } else {
-            return Err(p.unexpected("`agent` or `const`"));
+            return Err(p.unexpected("`agent`, `part` or `const`"));
         }
     }
 }
@@ -224,7 +230,7 @@ impl Parser {
             _ => return Err(self.unexpected("a comparison such as `>=`")),
         };
         self.bump();
-        Ok(Compare { left, op, right: self.expr()? })
+        Ok(Compare { left, op, right: self.expr()?, text: None })
     }
     fn compares(&mut self) -> R<Vec<Compare>> {
         let mut v = vec![self.compare()?];
@@ -250,6 +256,40 @@ impl Parser {
         }
         let close = self.expect("}")?;
         Ok(Agent { name, items, close })
+    }
+
+    fn part(&mut self, start: Span) -> R<Part> {
+        let name = self.simple_name("a name for the part")?;
+        let mut params: Vec<PartParam> = vec![];
+        if self.eat("(") {
+            while !self.at(")") {
+                let name = self.simple_name("a parameter name")?;
+                if name.text == "tick" || params.iter().any(|p| p.name.text == name.text) {
+                    return Err(Diagnostic::error(name.span, format!("`{}` is defined twice", name.text)));
+                }
+                self.expect(":")?;
+                let ty = self.simple_name("a type such as `length`, or `name`")?;
+                let default = if self.eat("=") { Some(self.expr()?) } else { None };
+                params.push(PartParam { name, ty, default });
+                if !self.eat(",") {
+                    break;
+                }
+            }
+            self.expect(")")?;
+        }
+        self.expect("{")?;
+        let mut items = vec![];
+        while !self.at("}") {
+            let start = self.span();
+            if let Some(w) = AGENT_ONLY.iter().find(|w| self.at_word(w)) {
+                return Err(Diagnostic::error(start, format!("a part cannot contain `{w}`"))
+                    .help("write it in the agent that uses the part"));
+            }
+            let item = self.item()?;
+            items.push((item, start.to(self.prev_span())));
+        }
+        let end = self.expect("}")?;
+        Ok(Part { name, params, items, span: start.to(end) })
     }
 
     fn item(&mut self) -> R<Item> {
@@ -299,6 +339,23 @@ impl Parser {
             "start" => {
                 self.expect_word("when")?;
                 Item::Start(self.compares()?)
+            }
+            "guard" => Item::Guard(self.compares()?),
+            "use" => {
+                let path = self.path("a part such as `std.space.keep_distance`")?;
+                let mut args = vec![];
+                if self.eat("(") {
+                    while !self.at(")") {
+                        let name = self.simple_name("the name of a parameter")?;
+                        self.expect("=")?;
+                        args.push((name, self.expr()?));
+                        if !self.eat(",") {
+                            break;
+                        }
+                    }
+                    self.expect(")")?;
+                }
+                Item::Use { path, args }
             }
             "action" | "reflex" => {
                 let name = self.simple_name("a name for the action")?;

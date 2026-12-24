@@ -1,0 +1,35 @@
+// Noticing how someone feels.
+
+// Gives room to someone who is tense. Use it with `std.space.keep_distance`, and
+// place it before every part or rule that should wait while they are tense.
+part notice_stress(
+  other: name,
+  // How much the reading can change in one tick.
+  change: ratio = 10%,
+  relaxed: ratio = 30%,
+  alarmed: ratio = 70%
+) {
+  sense other.stress: ratio in 0..1 drift change
+
+  perceive feelings {
+    // These are certain, so they go before anything that is written later.
+    when other.stress >= alarmed {
+      intend firmly.give_space()
+    }
+    when other.stress > relaxed {
+      intend gently.give_space()
+    }
+    // The intuition layer can notice more. If it reports a `risk` here, only
+    // reflexes run. Otherwise its suggestion counts as much as it is sure.
+    when other.stress is sensed with "strong alarm" {
+      intend firmly.give_space()
+    }
+    when other.stress is sensed with "slight hesitation" {
+      intend gently.give_space()
+    }
+  }
+
+  goal at_ease {
+    prefer other.stress <= relaxed
+  }
+}

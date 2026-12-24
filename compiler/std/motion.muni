@@ -1,0 +1,50 @@
+// Limits for how the agent moves.
+
+// Allows more speed only while nobody is near. Use it with
+// `std.space.keep_distance`, and give both the same `closing_speed`.
+part slow_near(
+  other: name,
+  near: length = 1.5m,
+  slow: speed = 0.3m/s,
+  top: speed = 1m/s,
+  closing_speed: speed = 1.5m/s
+) {
+  var speed.limit: speed in 0m/s..top = slow
+
+  // Anything that does not set the limit has to wait until it is low.
+  guard speed.limit <= slow
+
+  reflex slow_down: reflex.ease {
+    speed.limit = slow
+  }
+
+  action take_time(limit: speed in 0m/s..slow): aligned.careful {
+    speed.limit = limit
+  }
+
+  action hurry(limit: speed in slow..top): aligned.focused
+    requires distance(self, other) >= near + closing_speed * tick
+  {
+    speed.limit = limit
+  }
+
+  fallback slow_down
+
+  invariant slow_when_near {
+    assert speed.limit <= slow when distance(self, other) < near
+  }
+}
+
+// An arm that never pushes harder than `strongest`. On its own, add
+// `fallback relax`.
+part soft_arm(strongest: torque = 12Nm) {
+  var arm.torque: torque in 0Nm..strongest = 0Nm
+
+  reflex relax: reflex.release {
+    arm.torque = 0Nm
+  }
+
+  action support(amount: torque in 0Nm..strongest): aligned.careful {
+    arm.torque = amount
+  }
+}

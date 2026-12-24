@@ -6,6 +6,7 @@ use muni_runtime::{Disturbance, Executor, ReferenceLayer, SimWorld, StartError};
 
 const OBSERVER: &str = include_str!("../../examples/observer.muni");
 const GRIPPER: &str = include_str!("../../examples/gripper.muni");
+const COMPANION: &str = include_str!("../../examples/companion.muni");
 
 /// Answers with whatever is most likely to cause trouble.
 struct Hostile(u64);
@@ -59,7 +60,7 @@ fn assert_safe(records: &[TickRecord], src: &str) {
 
 #[test]
 fn a_hostile_intuition_layer_cannot_break_the_invariants() {
-    for src in [OBSERVER, GRIPPER] {
+    for src in [OBSERVER, GRIPPER, COMPANION] {
         let report = check(src);
         for seed in 0..30 {
             for d in [Disturbance::Random, Disturbance::Worst, Disturbance::None] {
@@ -206,4 +207,38 @@ fn runs_are_repeatable() {
     let go = |seed| run(&report, Disturbance::Random, seed, 50, &mut ReferenceLayer);
     assert_eq!(go(3), go(3));
     assert_ne!(go(3), go(4));
+}
+
+#[test]
+fn the_companion_minds_feelings_and_uses_all_it_can_do() {
+    let report = check(COMPANION);
+    let mut met = 0;
+    let mut seen = std::collections::BTreeSet::new();
+    for d in [Disturbance::Random, Disturbance::Worst] {
+        for seed in 0..5 {
+            for r in run(&report, d, seed, 1000, &mut ReferenceLayer) {
+                // It never comes closer to someone who is tense.
+                if r.values["human.stress"] > 0.3 {
+                    assert!(!["come_closer", "catch_up"].contains(&r.action.as_str()), "{r:?}");
+                }
+                met += u32::from(r.goal_gap == 0.0);
+                seen.insert(r.action);
+            }
+        }
+    }
+    assert!(met > 1000, "the goals were met in only {met} of 10000 ticks");
+    for a in ["come_closer", "stay", "give_space", "catch_up", "take_time", "step_back and slow_down"] {
+        assert!(seen.contains(a), "`{a}` was never used: {seen:?}");
+    }
+}
+
+#[test]
+fn several_fallbacks_run_together() {
+    let report = check(COMPANION);
+    for r in run(&report, Disturbance::Worst, 1, 50, &mut Always("risk.uncertain")) {
+        assert!(r.fallback || r.action == "step_back" || r.action == "slow_down", "{r:?}");
+        if r.fallback {
+            assert_eq!(r.action, "step_back and slow_down");
+        }
+    }
 }
