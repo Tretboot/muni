@@ -9,6 +9,8 @@
 
 現実の世界で、人のそばで動く AI のための小さな言語です。
 
+**Rust がメモリを守るように、Muni は AI の行動を守ります。** どちらも、実行する前に誤りを見つけます。Muni の証明は、世界が[宣言したとおり](spec/guarantees.md)に動くかぎり成り立ちます。
+
 [![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)

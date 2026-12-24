@@ -9,6 +9,8 @@
 
 현실에서, 사람 곁에서 움직이는 AI를 위한 작은 언어입니다.
 
+**Rust가 메모리를 지키듯, Muni는 AI의 행동을 지킵니다.** 둘 다 실행하기 전에 잘못을 찾아냅니다. Muni의 증명은 세계가 [선언한 대로](spec/guarantees.md) 움직이는 동안 성립합니다.
+
 [![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)

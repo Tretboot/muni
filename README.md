@@ -9,6 +9,8 @@
 
 A small language for AI that acts in the real world, near people.
 
+**As Rust guards memory, Muni guards what an AI does.** Both find the mistake before anything runs. Muni's proof holds as long as the world behaves as you [declared](#what-is-and-is-not-guaranteed).
+
 [![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
