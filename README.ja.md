@@ -45,11 +45,15 @@ Muni では、エージェントが何を感じ、何をしてよく、何が決
 
 ## 試す
 
-[Rust](https://rustup.rs) 1.82 以降が必要です。
+**[プレイグラウンドを開く](https://muniworld.github.io/muni/)**と、ブラウザでそのまま試せます。インストールは不要で、書いた内容はどこにも送信されません。
+
+自分のコンピューターで使うには、Linux または macOS で次を実行してください。
 
 ```bash
-cargo install --git https://github.com/muniworld/muni-cli
+curl -fsSL https://raw.githubusercontent.com/muniworld/muni-cli/main/install.sh | sh
 ```
+
+Windows で使う場合や Rust でビルドする場合は [muni-cli](https://github.com/muniworld/muni-cli#install)（英語）をご覧ください。
 
 ```bash
 muni new greeter.muni

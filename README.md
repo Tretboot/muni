@@ -17,7 +17,7 @@ A small language for AI that acts in the real world, near people.
 
 **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
 
-[Try it](#try-it) · [Examples](#what-people-can-build) · [Language](spec/language.md) · [Contribute](CONTRIBUTING.md) · [The story](docs/story.md)
+[Playground](https://muniworld.github.io/muni/) · [Install](#try-it) · [Examples](#what-people-can-build) · [Language](spec/language.md) · [Contribute](CONTRIBUTING.md) · [The story](docs/story.md)
 
 </div>
 
@@ -57,11 +57,15 @@ A village has no bridge, only forty-two stepping stones. A child called Sori can
 
 ## Try it
 
-You need [Rust](https://rustup.rs) 1.82 or later. The `muni` command lives in [muni-cli](https://github.com/muniworld/muni-cli):
+**[Open the playground](https://muniworld.github.io/muni/)** and change a program in your browser. There is nothing to install, and nothing you write is sent anywhere.
+
+To use Muni on your own computer, install the `muni` command on Linux or macOS:
 
 ```bash
-cargo install --git https://github.com/muniworld/muni-cli
+curl -fsSL https://raw.githubusercontent.com/muniworld/muni-cli/main/install.sh | sh
 ```
+
+For Windows, or to build it with Rust, see [muni-cli](https://github.com/muniworld/muni-cli#install).
 
 ```bash
 muni new greeter.muni
@@ -72,8 +76,6 @@ muni run greeter.muni --world worst
 ```
 
 `--world worst` simulates a person who always moves in the least convenient way. Now change `1.3m` to `1.2m` in the file and run it again: Muni refuses, and shows you when it would go wrong.
-
-If you prefer a browser, the [playground](playground/) is one file that works without a network.
 
 ## What people can build
 
@@ -214,7 +216,7 @@ Muni is young, so one person can still shape it. You do not need to know formal 
 
 ## Roadmap
 
-Muni is meant for every system that acts in the real world, not only for robots. [Version 1](roadmap/v1.md) completes the core. More kinds of quantities, physics simulation, safety across several agents and a playground are done. A first release with binaries, and values that come from many people, are still missing.
+Muni is meant for every system that acts in the real world, not only for robots. [Version 1](roadmap/v1.md) completes the core. More kinds of quantities, physics simulation, safety across several agents, a playground and ready-made binaries are done. Values that come from many people are still missing.
 
 ## Why the name
 
