@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Muni playground</title>
+<meta name="claude:search" content="A playground for the Muni language. Write a program for a robot, a room, a battery or two chargers, see at once whether its safety rules are proved or which situation breaks them, and run it in a simulated world. Editor on the left, a verdict and a large line chart on the right, in English and Korean. Also: online editor, compiler explorer, REPL.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0c0d10,#f3f4f6);--soft:light-dark(#5b606b,#a3a9b5);--rule:light-dark(#d9dce1,#2b303a);--pane:light-dark(#f4f5f7,#161a21);--red:light-dark(#e6261f,#ff5a52);--blue:light-dark(#0a5cff,#6ea0ff);--green:light-dark(#007a44,#3ecf8e);--amber:light-dark(#8a5a00,#ffb400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Avenir Next","Segoe UI","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--rule);border-radius:8px;min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:650}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(2vw,16px);border-bottom:1.5px solid var(--rule)}
+h1{font-size:24px;line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(26px,3vw,38px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+header span{flex:1 1 40px}
+label{display:inline-flex;gap:8px;align-items:center;font-size:15px}
+label select{max-width:230px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.code{height:calc(100vh - 72px);position:sticky;top:0;overflow:auto;background:var(--pane);border-right:1.5px solid var(--rule)}
+.sheet{position:relative;min-width:max-content;min-height:100%;padding:16px 24px 60px 52px}
+.sheet pre,.sheet textarea{margin:0;font:14px/21px ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK KR",monospace;white-space:pre;tab-size:2;letter-spacing:0}
+.sheet textarea{position:absolute;inset:0;padding:16px 24px 60px 52px;width:100%;height:100%;border:0;resize:none;overflow:hidden;background:none;color:transparent;caret-color:var(--ink);outline:0}
+.sheet:focus-within{box-shadow:inset 3px 0 var(--blue)}
+.nums{position:absolute;left:0;top:16px;width:38px;text-align:right;color:var(--soft);user-select:none}
+.k{color:var(--blue);font-weight:600}.c{color:var(--soft)}.n{color:var(--amber)}.s{color:var(--green)}
+.bad{background:color-mix(in srgb,var(--red) 18%,transparent);box-shadow:0 2px var(--red)}
+.out{padding:24px max(2.4vw,16px) 60px;display:grid;gap:22px;align-content:start}
+.out p{margin:0;max-width:70ch}
+.verdict{display:grid;gap:8px}
+.verdict h2{color:var(--green)}.no h2{color:var(--red)}.no .run{display:none}
+#messages:empty{display:none}
+.msg{display:grid;gap:4px;padding:12px 0;border-top:1.5px solid var(--rule)}
+.msg button{justify-self:start}
+.msg b{overflow-wrap:anywhere}
+.case{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:var(--pane);padding:10px 12px;border-radius:8px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.tools .go{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:20px}
+.run{display:grid;gap:16px}
+figure{margin:0;display:grid;gap:2px}
+figcaption{display:flex;flex-wrap:wrap;gap:2px 12px;font-weight:650;align-items:baseline}
+figcaption i{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
+svg{display:block;width:100%;height:120px;overflow:visible;touch-action:pan-y}
+.big svg{height:clamp(190px,32vh,300px)}
+svg text{font-size:13px;fill:var(--soft)}
+.lane{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.lane div{display:flex;height:22px;border-radius:5px;overflow:hidden}
+.lane i{flex:1;border-right:1px solid var(--bg)}
+.said{min-height:3.2em;font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+details ul{margin:8px 0 0;padding-left:20px;font-size:15px}
+summary{cursor:pointer;font-weight:650;min-height:32px}
+footer{color:var(--soft);font-size:14px}a{color:var(--blue)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.code{position:static;height:46vh;border-right:0;border-bottom:1.5px solid var(--rule)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Muni</h1>
+  <label><b data-t="example"></b><select id="example"></select></label>
+  <button id="reset" data-t="reset"></button>
+  <span></span>
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option></select>
+</header>
+<main>
+  <section class="code" aria-label="Program"><div class="sheet"><div class="nums"><pre id="nums"></pre></div><pre id="paint" aria-hidden="true"></pre><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Program"></textarea></div></section>
+  <section class="out" id="out" aria-live="polite">
+    <div class="verdict"><h2 id="verdict">…</h2><p id="why"></p></div>
+    <div id="messages"></div>
+    <div class="run">
+      <div class="tools">
+        <button class="go" id="again" data-t="again"></button>
+        <label><span data-t="world"></span><select id="world"><option value="worst" data-t="wWorst"></option><option value="random" data-t="wRandom"></option><option value="calm" data-t="wCalm"></option></select></label>
+        <label><span data-t="intuition"></span><select id="intuition"><option value="reference" data-t="iRef"></option><option value="random" data-t="iRandom"></option></select></label>
+      </div>
+      <div class="run" id="charts"></div>
+      <div class="key" id="key"></div>
+      <p class="said" id="said"></p>
+    </div>
+    <details id="proofs"><summary></summary><ul></ul></details>
+    <footer><p><span data-t="foot"></span> <a href="https://github.com/softkid/muni/blob/main/spec/language.md" data-t="manual"></a> · <a href="https://github.com/softkid/muni" data-t="source"></a></p></footer>
+  </section>
+</main>
+<script type="application/json" id="examples">EXAMPLES_JSON</script>
+<script type="text/plain" id="wasm">WASM_BASE64</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const words = {
+en: {
+  example: 'Example', reset: 'Reset', world: 'World', intuition: 'Intuition', again: 'Run again',
+  wRandom: 'moves at random', wWorst: 'always moves the worst way', wCalm: 'stands still',
+  iRef: 'reads the cues', iRandom: 'guesses wildly',
+  proved: n => `Proved: ${n} claims`, checked: ms => `Checked in ${ms} ms, before anything ran. Whatever intuition suggests, the rules hold as long as the world behaves as declared.`,
+  open: 'Proved, but there are no rules yet', openWhy: 'Add an invariant to say what must never happen.',
+  not: 'Not proved', notWhy: 'This program would not be allowed to run.', wrong: 'This cannot be read yet', wrongWhy: 'Fix the first message, and the rest is checked.',
+  line: n => `Go to line ${n}`, claims: 'Everything that was proved', limit: 'never crossed', tick: 'tick',
+  fallback: 'safe fallback', hover: 'Point at the chart to see what happened in each tick.',
+  did: (n, w) => `Tick ${n}: ${w}`, because: b => ` because of “${b}”`, fell: ' because nothing else was allowed', refused: n => ` (${n} refused)`,
+  foot: 'Everything runs in this page, and nothing is sent anywhere. Muni is a research prototype: do not rely on it to keep people safe.', manual: 'Manual', source: 'Source code',
+  stopped: 'It did not run: ',
+},
+ko: {
+  example: '예제', reset: '되돌리기', world: '세계', intuition: '직관', again: '다시 실행',
+  wRandom: '제멋대로 움직임', wWorst: '늘 최악으로 움직임', wCalm: '가만히 있음',
+  iRef: '단서를 읽음', iRandom: '아무렇게나 찍음',
+  proved: n => `증명됨: ${n}가지`, checked: ms => `실행하기 전에 ${ms}ms 만에 확인했습니다. 세계가 선언대로 움직이는 한, 직관이 무엇을 제안하든 규칙은 지켜집니다.`,
+  open: '증명됐지만 아직 규칙이 없습니다', openWhy: 'invariant로 절대 일어나면 안 되는 일을 적어 보세요.',
+  not: '증명되지 않음', notWhy: '이 프로그램은 실행이 허락되지 않습니다.', wrong: '아직 읽을 수 없습니다', wrongWhy: '첫 메시지부터 고치면 나머지도 검사합니다.',
+  line: n => `${n}번째 줄로 가기`, claims: '증명한 모든 것', limit: '절대 넘지 않음', tick: '틱',
+  fallback: '안전 행동', hover: '차트를 가리키면 매 틱에 무슨 일이 있었는지 보입니다.',
+  did: (n, w) => `${n}번째 틱: ${w}`, because: b => ` (이유: “${b}”)`, fell: ' (다른 행동이 허락되지 않음)', refused: n => `, 거절된 제안 ${n}개`,
+  foot: '모든 것이 이 페이지 안에서 돌아가며, 어디로도 보내지 않습니다. Muni는 연구용 시제품이므로 사람의 안전을 맡기지 마세요.', manual: '설명서(영어)', source: '소스 코드',
+  stopped: '실행되지 않았습니다: ',
+}};
+let lang = (navigator.language || 'en').startsWith('ko') ? 'ko' : 'en';
+const keep = (k, v) => { try { return v === undefined ? localStorage.getItem('muni.' + k) : localStorage.setItem('muni.' + k, v); } catch { return null; } };
+lang = words[keep('lang')] ? keep('lang') : lang;
+const t = () => words[lang];
+const examples = JSON.parse($('examples').textContent);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+let ask, seed = 1, last = null;
+
+/* The editor: a colored copy of the text under a transparent one. */
+const token = /(\/\/.*)|("[^"\n]*")|\b(agent|team|part|link|state|intent|tick|confidence|sense|var|const|start|when|action|reflex|fallback|requires|and|is|sensed|with|perceive|symbol|intend|invariant|assert|goal|prefer|guard|use|in|drift|gently|calmly|firmly)\b|\b(\d+(?:\.\d+)?(?:[A-Za-z%][A-Za-z0-9/]*|%)?)/g;
+function paint(bad) {
+  const text = $('source').value, out = document.createDocumentFragment();
+  const starts = [0]; for (let i = 0; i < text.length; i++) if (text[i] === '\n') starts.push(i + 1);
+  const at = (l, c) => { let i = starts[l] ?? text.length; for (; c > 0; c--) i += text.codePointAt(i) > 0xffff ? 2 : 1; return i; };
+  const marks = (bad || []).map(m => { const a = at(m.line, m.column); return [a, Math.max(a + 1, Math.min(at(m.end_line, m.end_column), text.indexOf('\n', a) < 0 ? text.length : text.indexOf('\n', a)))]; });
+  const put = (a, b, cls) => { for (let i = a; i < b;) {
+    const inside = marks.find(m => m[0] <= i && i < m[1]);
+    const end = Math.min(b, inside ? inside[1] : Math.min(b, ...marks.map(m => m[0]).filter(x => x > i)));
+    const s = el('span', [cls, inside ? 'bad' : ''].join(' ').trim(), text.slice(i, end)); out.append(s); i = end; } };
+  let pos = 0;
+  for (const m of text.matchAll(token)) { put(pos, m.index, ''); put(m.index, m.index + m[0].length, m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'n'); pos = m.index + m[0].length; }
+  put(pos, text.length, ''); out.append('\n');
+  $('paint').replaceChildren(out);
+  $('nums').textContent = starts.map((_, i) => i + 1).join('\n');
+}
+
+function check() {
+  const source = $('source').value, began = performance.now();
+  const r = ask({ do: 'check', source }), ms = Math.max(1, Math.round(performance.now() - began));
+  const errors = r.messages.filter(m => m.error), n = r.claims.length, failed = errors.some(m => m.notes.some(x => x.startsWith('counterexample')) || m.message.startsWith('cannot prove') || m.message.startsWith('not proved'));
+  paint(r.messages);
+  $('out').classList.toggle('no', !r.proved);
+  $('verdict').textContent = r.proved ? (n ? t().proved(n) : t().open) : failed ? t().not : t().wrong;
+  $('why').textContent = r.proved ? (n ? t().checked(ms) : t().openWhy) : failed ? t().notWhy : t().wrongWhy;
+  $('messages').replaceChildren(...r.messages.slice(0, 6).map(m => {
+    const box = el('div', 'msg'); box.append(el('b', '', m.message));
+    for (const x of m.notes) box.append(el('div', 'case', x));
+    if (m.help) box.append(el('p', '', m.help));
+    const go = el('button', '', t().line(m.line + 1)); go.onclick = () => jump(m.line); box.append(go); return box; }));
+  $('proofs').hidden = !n;
+  $('proofs').querySelector('summary').textContent = t().claims;
+  $('proofs').querySelector('ul').replaceChildren(...r.claims.map(c => el('li', '', c)));
+  if (r.proved) run(source);
+}
+function jump(line) {
+  const s = $('source'), at = s.value.split('\n').slice(0, line).join('\n').length + (line ? 1 : 0);
+  s.focus({ preventScroll: true }); s.setSelectionRange(at, at); s.closest('.code').scrollTop = Math.max(0, line * 21 - 120);
+}
+
+const svgNS = 'http://www.w3.org/2000/svg';
+const shape = (tag, attrs, text) => { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; };
+const colors = ['--blue', '--green', '--amber', '--soft', '--ink'];
+const number = v => String(Math.round(v * 1000) / 1000);
+const TICKS = 60;
+function run(source) {
+  const r = ask({ do: 'run', source, seed, ticks: TICKS, world: $('world').value, intuition: $('intuition').value });
+  last = r.error ? null : r;
+  $('charts').replaceChildren(); $('key').replaceChildren(); $('said').textContent = r.error ? t().stopped + r.error : t().hover;
+  if (r.error) return;
+  /* What the rules are about comes first and large. */
+  const shown = r.quantities.filter(q => q.values.length === TICKS).sort((a, b) => b.limits.length - a.limits.length).slice(0, 4);
+  const actions = [...new Set(r.steps.flat().filter(s => !s.fallback).map(s => s.action))];
+  const color = s => s.fallback ? 'var(--red)' : `var(${colors[actions.indexOf(s.action) % colors.length]})`;
+  shown.forEach((q, i) => {
+    const f = el('figure', i ? '' : 'big'), cap = el('figcaption', '', q.name);
+    cap.append(el('i', '', q.limits.map(l => l.claim).join(', '))); f.append(cap, shape('svg', { role: 'img', 'aria-label': q.name })); $('charts').append(f); f.q = q;
+    if (!i) for (const [m, name] of r.members.entries()) {
+      const lane = el('div', 'lane'); if (r.members.length > 1) lane.append(el('span', '', name));
+      const row = el('div'); r.steps.forEach(s => { const c = el('i'); c.style.background = color(s[m]); row.append(c); }); lane.append(row); f.append(lane);
+    }
+  });
+  for (const a of actions) { const s = el('span', '', a); s.style.setProperty('--c', color({ action: a })); $('key').append(s); }
+  if (r.steps.flat().some(s => s.fallback)) { const s = el('span', '', t().fallback); s.style.setProperty('--c', 'var(--red)'); $('key').append(s); }
+  draw();
+}
+function draw() {
+  for (const f of $('charts').children) {
+    const q = f.q, svg = f.querySelector('svg'), w = svg.clientWidth, h = svg.clientHeight; if (!w) continue;
+    const all = [...q.values, ...q.limits.map(l => l.at)]; let lo = Math.min(...all), hi = Math.max(...all);
+    const pad = (hi - lo || Math.abs(hi) || 1) * .14; lo -= pad; hi += pad;
+    const x = i => (i + .5) / q.values.length * w, y = v => h - (v - lo) / (hi - lo) * h;
+    svg.replaceChildren();
+    for (const l of q.limits) {
+      const at = y(l.at);
+      svg.append(shape('rect', { x: 0, width: w, y: l.least ? at : 0, height: Math.max(0, l.least ? h - at : at), fill: 'var(--red)', opacity: .16 }), shape('line', { x1: 0, x2: w, y1: at, y2: at, stroke: 'var(--red)', 'stroke-width': 2 }));
+      svg.append(shape('text', { x: 6, y: (l.least ? h - at > 20 : at < 20) ? at + 16 : at - 6 }, `${number(l.at)}${q.unit} · ${t().limit}`));
+    }
+    svg.append(shape('polyline', { points: q.values.map((v, i) => `${x(i)},${y(v)}`).join(' '), fill: 'none', stroke: 'var(--ink)', 'stroke-width': f.className ? 4.5 : 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    const end = q.values.at(-1); svg.append(shape('text', { x: w - 2, y: y(end) < 26 ? y(end) + 20 : y(end) - 10, 'text-anchor': 'end' }, number(end) + q.unit));
+  }
+}
+$('charts').addEventListener('pointermove', e => {
+  const f = e.target.closest('figure'); if (!f || !last) return;
+  const box = f.querySelector('svg').getBoundingClientRect(), n = last.steps.length, i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - box.left) / box.width * n)));
+  const what = last.steps[i].map((s, m) => (last.members.length > 1 ? last.members[m] + ' ' : '') + s.action + (s.args ? ` (${s.args})` : '') + (s.fallback ? t().fell : t().because(s.by)) + (s.refused ? t().refused(s.refused) : '')).join(' · ');
+  $('said').textContent = `${t().did(i, what)}. ${f.q.name} = ${number(f.q.values[i])}${f.q.unit}`;
+  for (const g of $('charts').children) { g.querySelector('.now')?.remove(); const s = g.querySelector('svg'), px = (i + .5) / n * s.clientWidth; const l = shape('line', { x1: px, x2: px, y1: 0, y2: s.clientHeight, stroke: 'var(--blue)', 'stroke-width': 1.5 }); l.setAttribute('class', 'now'); s.append(l); }
+});
+
+function speak() {
+  document.documentElement.lang = lang; $('lang').value = lang;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t()[e.dataset.t];
+}
+function load(name, text) {
+  const ex = examples.find(e => e.name === name) || examples[0];
+  $('example').value = ex.name; $('source').value = text ?? ex.source; seed = 1; $('source').closest('.code').scrollTop = 0;
+}
+let timer; const soon = () => { paint(); clearTimeout(timer); timer = setTimeout(check, 250); };
+
+async function begin() {
+  const bytes = Uint8Array.from(atob($('wasm').textContent.trim()), c => c.charCodeAt(0));
+  const { instance: { exports: m } } = await WebAssembly.instantiate(bytes);
+  ask = q => { const b = new TextEncoder().encode(JSON.stringify(q)), p = m.room(b.length);
+    new Uint8Array(m.memory.buffer, p, b.length).set(b); const n = m.answer();
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(m.memory.buffer, m.result(), n))); };
+  for (const e of examples) { const o = el('option', '', e.name); o.value = e.name; $('example').append(o); }
+  speak();
+  const draft = keep('draft'), from = keep('from');
+  draft && from ? load(from, draft) : load(location.hash.slice(1) || examples[0].name);
+  check();
+  $('source').addEventListener('input', () => { keep('draft', $('source').value); keep('from', $('example').value); soon(); });
+  const fresh = () => { load($('example').value); keep('draft', ''); check(); };
+  $('example').onchange = fresh; $('reset').onclick = fresh;
+  $('again').onclick = () => { seed++; run($('source').value); };
+  $('world').onchange = $('intuition').onchange = () => run($('source').value);
+  $('lang').onchange = () => { lang = $('lang').value; keep('lang', lang); speak(); check(); };
+  const wide = new ResizeObserver(draw); wide.observe($('charts'));
+}
+begin().catch(e => { $('verdict').textContent = 'This browser could not start the compiler'; $('why').textContent = String(e); });
+}
+</script>
+</body>
+</html>

@@ -19,6 +19,8 @@ Worlds:
 - A world can be a program in any language, over the new [world protocol](spec/world-protocol.md) ([RFC 0006](rfcs/0006-the-world-protocol.md)).
 - [`bridges/`](bridges/) has a helper for Python, a simulated room, and a cart in the MuJoCo physics engine.
 
+[`playground/`](playground/) checks and runs programs in a browser.
+
 Intent states and the engine protocol: no changes.
 
 ## 0.2.0
