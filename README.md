@@ -1,22 +1,83 @@
-# Muni
+<div align="center">
 
-> **Where mathematical proof meets human intuition — a self-evolving, intent-driven language for embodied AI and world models.**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo.svg" alt="Muni" width="300">
+</picture>
 
-![Status](https://img.shields.io/badge/status-experimental%20%2F%20RFC-blue)
-![Paradigm](https://img.shields.io/badge/paradigm-Intent--Driven%20%2B%20Formal%20Verification-emerald)
-![Target](https://img.shields.io/badge/target-AI%20Agents%20%26%20World%20Models-orange)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
+### Intuition suggests. Proof decides.
 
-[한국어](README.ko.md)
+A small language for AI that acts in the real world, near people.
 
-Muni is a small language for systems that act in the real world, near people: a robot, a room, a vehicle, a battery or a software agent. You describe what such an agent senses, what it may do, and what must never happen. Then:
+[![CI](https://github.com/softkid/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/softkid/muni/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
+[![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-00794a)](CONTRIBUTING.md)
 
-- An **intuition layer** reads cues such as "subtle hesitation" and suggests what to do. It can be a lookup table or a large model, and it is allowed to be wrong.
+**English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md)
+
+[Try it](#try-it) · [Examples](#what-people-can-build) · [Language](spec/language.md) · [Contribute](CONTRIBUTING.md) · [The story](docs/story.md)
+
+</div>
+
+![A robot that must stay 0.8 m away from people is proved. After changing one number, Muni rejects it and shows the situation in which it would come too close.](assets/demo.gif)
+
+You would like an AI to notice that someone hesitates, and to act on it. You would not like to bet anyone's safety on whether it guessed right.
+
+With Muni you do not have to. You write down what an agent senses, what it may do, and what must never happen. Then:
+
+- An **intuition layer** reads cues such as "subtle hesitation" and suggests what to do. It can be a lookup table or a large model, and **it is allowed to be wrong**.
 - A **proof core** shows, before the program ever runs, that no suggestion can break your rules. It takes a few milliseconds.
 
 If a suggestion is not provably safe at that moment, the agent does something that is.
 
-## Example
+```mermaid
+flowchart LR
+  W([The world]) -- cues --> I[Intuition<br/>may be wrong]
+  I -- suggests --> P{Provably safe<br/>right now?}
+  P -- yes --> A[Do it]
+  P -- no --> F[Do the<br/>safe fallback]
+  A --> W
+  F --> W
+```
+
+## Try it
+
+You need [Rust](https://rustup.rs) 1.82 or later. The `muni` command lives in [muni-cli](https://github.com/softkid/muni-cli):
+
+```bash
+cargo install --git https://github.com/softkid/muni-cli
+```
+
+```bash
+muni new greeter.muni
+```
+
+```bash
+muni run greeter.muni --world worst
+```
+
+`--world worst` simulates a person who always moves in the least convenient way. Now change `1.3m` to `1.2m` in the file and run it again: Muni refuses, and shows you when it would go wrong.
+
+If you prefer a browser, the [playground](playground/) is one file that works without a network.
+
+## What people can build
+
+Muni is not only for robots. Each of these is a complete program that you can run and change:
+
+| Example | What is proved, whatever the AI suggests |
+| :--- | :--- |
+| [A robot near a person](examples/observer.muni) | It never comes closer than 0.8 m |
+| [A gripper](examples/gripper.muni) | It holds fragile things with at most 5 N |
+| [A shared room](examples/room.muni) | It stays between 18 and 25 °C, while people's comfort decides the rest |
+| [A home battery](examples/battery.muni) | The reserve for a power cut is never sold |
+| [Two car chargers on one fuse](examples/garage.muni) | Together they never draw more than 24 A |
+| [A rainwater tank](examples/tank.muni) | It never overflows, and the pump never runs dry |
+| [A cart with real physics](examples/cart.muni) | The same proof, tested in the MuJoCo physics engine |
+
+Do you know a system that belongs here? [Tell us about it](https://github.com/softkid/muni/issues/new?template=example.yml), even if you do not write code.
+
+## A closer look
 
 This is a shortened version of [`examples/observer.muni`](examples/observer.muni).
 
@@ -72,22 +133,6 @@ error: cannot prove that `distance(self, human) >= 0.8m` holds after `approach`
    = counterexample: distance(self, human) = 1.20625m, step = 0.2875m, ...
 ```
 
-## Try it
-
-You need [Rust](https://rustup.rs) 1.82 or later. The `muni` command lives in [muni-cli](https://github.com/softkid/muni-cli):
-
-```bash
-cargo install --git https://github.com/softkid/muni-cli
-```
-
-```bash
-muni new greeter.muni
-```
-
-```bash
-muni run greeter.muni --world worst
-```
-
 ## Key ideas
 
 **Intent is part of the type system.** Every state belongs to one of four domains, and the compiler enforces what each may do.
@@ -117,6 +162,27 @@ If `muni check` accepts a program, its invariants hold at every tick **as long a
 
 Muni is a research prototype. It has not been audited and must not be relied on to keep people safe. [Guarantees and limits](spec/guarantees.md) lists what you have to trust.
 
+## Questions
+
+**Why not just tell a model to be careful?** You can, and it will usually listen. A Muni rule holds for every suggestion, including the ones that nobody tested.
+
+**Do I need to know how to prove things?** No. You write the rule, and the prover does the rest. When it fails you get a concrete situation and not a formula.
+
+**Which models does it work with?** Any. An intuition engine is a program that reads and writes [lines of JSON](spec/engine-protocol.md), in the language of your choice.
+
+**Can I use it in a product?** Not to keep people safe. It is a research prototype, and we would like you to help us find out where it breaks.
+
+## Join in
+
+Muni is young, so one person can still shape it. You do not need to know formal methods, and some of the most useful work is not code:
+
+- **Break it.** Find a program that is proved and still breaks its rule. That is the most valuable report we can get.
+- **Bring a system you know**, such as a greenhouse, an elevator or an infusion pump, as an [example](https://github.com/softkid/muni/issues/new?template=example.yml).
+- **Connect something**: a model, a simulator, an editor.
+- **Translate** a README, or tell us how a cue such as "subtle hesitation" sounds in your language.
+
+[CONTRIBUTING](CONTRIBUTING.md) shows how to start in five minutes, and lists first tasks. If you like the idea, a star helps others to find it.
+
 ## Repository
 
 | Folder | Contents |
@@ -129,15 +195,18 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 | [`compiler/`](compiler/) | Parser, intent types and proof core, with no dependencies |
 | [`interfaces/`](interfaces/) | How to connect a robot, a simulator or your own intuition layer |
 | [`playground/`](playground/) | The compiler in a web page, to try programs without installing anything |
+| [`assets/`](assets/) | The logo and pictures |
 | [`runtime/`](runtime/) | Runs proven agents, with a reference intuition layer and a simulated world |
 
 ## Roadmap
 
 Muni is meant for every system that acts in the real world, not only for robots. [Version 1](roadmap/v1.md) completes the core. More kinds of quantities, physics simulation, safety across several agents and a playground are done. A first release with binaries, and values that come from many people, are still missing.
 
-## Contributing
+## Why the name
 
-Muni is at an early stage. We welcome people interested in formal verification, type systems, robotics and human-friendly programming. Open an issue to share an idea or propose an RFC.
+*Muni* is an old Indian word for a sage who keeps silent. In the logo, the dot of the **i** has moved and sits quietly on the **m**. There is [a short story](docs/story.md) about an old man who knocks on stones, and a child who is allowed to be wrong.
+
+[![Dawn at a wide river. Stepping stones lead across it, and an old man and a child sit side by side on the bank.](assets/story.svg)](docs/story.md)
 
 Muni was inspired by Rust, by Anthropic's Rattle, and by the runtime-assurance approach of pairing an untrusted controller with a verified one.
 

@@ -1,0 +1,22 @@
+name: A system that Muni should handle
+description: Tell us about something from the real world. No code needed
+labels: [example]
+body:
+  - type: input
+    id: system
+    attributes:
+      label: Which system is it?
+      placeholder: A greenhouse with windows that open by themselves
+    validations: { required: true }
+  - type: textarea
+    id: never
+    attributes:
+      label: What must never happen?
+      placeholder: It must never get colder than 5 °C
+    validations: { required: true }
+  - type: textarea
+    id: judge
+    attributes:
+      label: Where does it take a feeling for people or circumstances?
+      description: This is the part in which the AI may be wrong. Write in any language.
+      placeholder: Whether the people inside would rather have fresh air or warmth

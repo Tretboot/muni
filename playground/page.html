@@ -15,7 +15,7 @@ button,select{font:inherit;font-size:16px;color:inherit;background:var(--bg);bor
 button{cursor:pointer;font-weight:650}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(2vw,16px);border-bottom:1.5px solid var(--rule)}
-h1{font-size:24px;line-height:1.05;margin:0;font-weight:800}
+h1{margin:0 8px 0 0;line-height:0}h1 svg{width:96px;height:30px}
 h2{font-size:clamp(26px,3vw,38px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 header span{flex:1 1 40px}
 label{display:inline-flex;gap:8px;align-items:center;font-size:15px}
@@ -61,7 +61,7 @@ footer{color:var(--soft);font-size:14px}a{color:var(--blue)}
 </head>
 <body>
 <header>
-  <h1>Muni</h1>
+  <h1><svg viewBox="31 38 508 158" role="img" aria-label="Muni"><path d="M48 196V148a36 36 0 0 1 72 0V196M120 148a36 36 0 0 1 72 0V196M254 95V143a36 36 0 0 0 72 0V95M388 196V148a36 36 0 0 1 72 0V196M522 95V196" fill="none" stroke="light-dark(#2b2a63,#fff)" stroke-width="34"/><circle cx="120" cy="62" r="24" fill="light-dark(#e4442b,#ff6a4d)"/></svg></h1>
   <label><b data-t="example"></b><select id="example"></select></label>
   <button id="reset" data-t="reset"></button>
   <span></span>
