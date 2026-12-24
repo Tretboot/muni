@@ -9,7 +9,7 @@
 
 [한국어](README.ko.md)
 
-Muni is a small language for agents that act near people. You describe what the agent senses, what it may do, and what must never happen. Then:
+Muni is a small language for systems that act in the real world, near people: a robot, a room, a vehicle, a battery or a software agent. You describe what such an agent senses, what it may do, and what must never happen. Then:
 
 - An **intuition layer** reads cues such as "subtle hesitation" and suggests what to do. It can be a lookup table or a large model, and it is allowed to be wrong.
 - A **proof core** shows, before the program ever runs, that no suggestion can break your rules. It takes a few milliseconds.
@@ -118,6 +118,7 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 | Folder | Contents |
 | :--- | :--- |
 | [`spec/`](spec/language.md) | The language, its standard library, its guarantees, and the engine protocol |
+| [`roadmap/`](roadmap/v1.md) | What comes next, and how we know that it is done |
 | [`rfcs/`](rfcs/) | Design decisions, and [how to propose one](rfcs/README.md) |
 | [`examples/`](examples/) | Programs to start from, including one that is wrong on purpose |
 | [`compiler/`](compiler/) | Parser, intent types and proof core, with no dependencies |
@@ -126,17 +127,7 @@ Muni is a research prototype. It has not been audited and must not be relied on 
 
 ## Roadmap
 
-- [x] Dual-layer execution model ([RFC 0001](rfcs/0001-dual-layer-execution.md))
-- [x] Intent types, units, and a proof core for linear invariants
-- [x] Reference runtime and simulated world
-- [x] Symbols as part of the language ([RFC 0002](rfcs/0002-symbols.md))
-- [x] A standard library of sensing and motion primitives ([RFC 0003](rfcs/0003-parts-and-the-standard-library.md))
-- [x] Rules for versions and compatibility ([RFC 0004](rfcs/0004-versions-and-compatibility.md))
-- [ ] Invariants over several agents
-- [ ] Nonlinear geometry, such as distances computed from positions
-- [ ] A bridge to a physics simulator
-- [ ] A playground in the browser
-- [ ] Ready-made binaries of the `muni` command
+Muni is meant for every system that acts in the real world, not only for robots. [Version 1](roadmap/v1.md) completes the core: more kinds of quantities, physics simulation, safety across several agents, a playground and binaries.
 
 ## Contributing
 
