@@ -9,6 +9,8 @@
 
 Un lenguaje pequeño para una IA que actúa en el mundo real, cerca de las personas.
 
+**Así como Rust protege la memoria, Muni protege lo que hace una IA.** Ambos encuentran el error antes de ejecutar nada. La demostración de Muni vale mientras el mundo se comporte como lo [declaraste](spec/guarantees.md).
+
 [![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)

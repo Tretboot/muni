@@ -9,6 +9,8 @@
 
 一门小巧的语言，为在现实世界中、在人身边行动的 AI 而设计。
 
+**Rust 守护内存，Muni 守护 AI 的行为。** 两者都在运行之前发现错误。只要世界按照[声明](spec/guarantees.md)的方式运转，Muni 的证明就成立。
+
 [![CI](https://github.com/muniworld/muni/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/muniworld/muni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2b2a63)](LICENSE)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-e4442b)](spec/guarantees.md)
